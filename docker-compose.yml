@@ -1,0 +1,14 @@
+# Optional sidecar for genuine Word → PDF conversion (LibreOffice via Gotenberg).
+# Usage:
+#   docker compose up gotenberg -d
+#   set GOTENBERG_URL=http://127.0.0.1:3001 in .env.local
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "3001:3000"
+    command:
+      - "gotenberg"
+      - "--api-timeout=120s"
+      - "--libreoffice-restart-after=10"
+    restart: unless-stopped

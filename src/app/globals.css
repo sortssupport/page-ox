@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
+/* -------------------------------------------------------------------------- */
+/* Page Xo design tokens                                                      */
+/* -------------------------------------------------------------------------- */
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0b1b3a;
+
+  --navy: #0b1b3a;
+  --navy-soft: #24365a;
+  --blue: #1d6feb;
+  --blue-dark: #1558c7;
+  --blue-soft: #eaf2ff;
+  --muted: #5b6b85;
+  --surface: #f5f8fc;
+  --surface-strong: #eaf0f8;
+  --border: #e1e8f1;
+  --border-strong: #cbd6e4;
+  --success: #12805c;
+  --success-soft: #e6f6ef;
+  --error: #c62f3e;
+  --error-soft: #fdecee;
+  --warning: #a86a0a;
+  --warning-soft: #fff4de;
+
+  --radius-card: 1rem;
+
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-blue: var(--blue);
+  --color-blue-dark: var(--blue-dark);
+  --color-blue-soft: var(--blue-soft);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(11 27 58 / 0.04), 0 4px 16px rgb(11 27 58 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(11 27 58 / 0.04), 0 12px 32px rgb(11 27 58 / 0.1);
+
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-slide-up: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-down: slide-down 0.2s ease-out both;
+  --animate-progress-stripe: progress-stripe 1s linear infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes progress-stripe {
+    from {
+      background-position: 1rem 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--navy);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Utilities                                                                  */
+/* -------------------------------------------------------------------------- */
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility animate-delay-1 {
+  animation-delay: 80ms;
+}
+@utility animate-delay-2 {
+  animation-delay: 160ms;
+}
+@utility animate-delay-3 {
+  animation-delay: 240ms;
+}
+
+@utility bg-grid-fade {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0) 0%, #ffffff 100%),
+    linear-gradient(to right, rgb(29 111 235 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(29 111 235 / 0.06) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    36px 36px,
+    36px 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
