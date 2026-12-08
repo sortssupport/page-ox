@@ -26,7 +26,7 @@ export const BLOG_POSTS: readonly BlogPostEntry[] = [
     slug: "how-to-compress-a-pdf-without-ruining-it",
     title: "How to Compress a PDF Without Ruining It",
     excerpt:
-      "Large PDFs are hard to email and slow to upload. Learn what actually makes a PDF big and how to shrink it while keeping it readable.",
+      "Large PDFs can be hard to email and share. Learn what makes files bigger, choose compression settings, and reduce a PDF while keeping text and images readable.",
     date: "2026-11-18",
     tags: ["compress pdf", "file size", "how-to"],
     author: "Page Xo Team",
@@ -229,11 +229,11 @@ Converting a DOCX to PDF is much more reliable because PDF is a fixed output for
 
 ## Privacy matters for conversions
 
-Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout. On Page Xo, PDF to Word runs entirely in your browser; Word to PDF needs a full layout engine, so it converts the file on our server and deletes it immediately afterward.`,
+Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout. On Page Xo, both PDF to Word and Word to PDF run entirely in your browser; neither sends the document to a server.`,
   },
   {
     slug: "split-extract-and-delete-pdf-pages-a-simple-guide",
-    title: "Split, Extract and Delete PDF Pages: A Simple Guide",
+    title: "Split, Extract or Delete PDF Pages: Simple Guide",
     excerpt:
       "Need only part of a PDF? Learn the difference between splitting, extracting and deleting pages, and how to use page ranges like 1-3, 5, 8-10.",
     date: "2026-10-21",

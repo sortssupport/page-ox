@@ -5,7 +5,7 @@ export const HOME_FAQS = [
   {
     question: "Are my files uploaded to a server?",
     answer:
-      "Not for any tool except Word to PDF. Every other tool processes your files directly in your browser, so your documents stay on your device. Word to PDF sends the .docx to our conversion server, which deletes it right after converting.",
+      "No. Every tool, including Word to PDF, processes your files directly in your browser, so your documents stay on your device.",
   },
   {
     question: "Is Page Xo free to use?",
@@ -20,7 +20,7 @@ export const HOME_FAQS = [
   {
     question: "Can I convert a Word document to PDF?",
     answer:
-      "Yes. Word to PDF renders .docx through LibreOffice (not HTML extraction). Re-save older .doc as .docx first. Rare complex layouts may still differ slightly from Word.",
+      "Yes. Word to PDF uses Mammoth and jsPDF in your browser. Re-save older .doc files as .docx first; complex layouts may differ slightly from Word.",
   },
   {
     question: "Why did my compressed PDF not get smaller?",

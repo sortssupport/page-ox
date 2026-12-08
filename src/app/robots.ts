@@ -1,15 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getSiteConfig } from "@/lib/server/siteConfig";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const { seo } = await getSiteConfig();
-  if (!seo.robotsIndex) {
-    return { rules: [{ userAgent: "*", disallow: "/" }], host: siteConfig.url };
-  }
+export const dynamic = "force-static";
+
+export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/admin"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin/", "/_next/"] }],
     sitemap: absoluteUrl("/sitemap.xml"),
-    host: siteConfig.url,
+    host: new URL(siteConfig.url).host,
   };
 }

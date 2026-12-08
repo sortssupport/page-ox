@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -7,9 +7,9 @@ import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("reorder-pdf-pages")!;
 
-const title = "Reorder PDF Pages Online - Rearrange PDF Page Order";
+const title = "Reorder PDF Pages Online - Change Page Order";
 const description =
-  "Reorder PDF pages online with drag-and-drop and touch controls. Move pages left, right, to the start or end, then download a rearranged PDF — free and private in your browser.";
+  "Reorder PDF pages with drag-and-drop or touch controls. Move pages to any position, then download the rearranged document processed privately in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

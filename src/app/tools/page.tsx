@@ -8,10 +8,10 @@ import { ToolSearch } from "@/components/tools/ToolSearch";
 import { Card } from "@/components/ui/Card";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { getConfiguredTools } from "@/lib/admin/config";
-import { getSiteConfig } from "@/lib/server/siteConfig";
+import { DEFAULT_ADMIN_CONFIG } from "@/lib/admin/defaults";
 import { ALL_TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
 
-const title = "All PDF Tools - Free Online PDF Tools";
+const title = "All 24 PDF Tools: Merge, Convert and Edit";
 const description = `Browse all ${ALL_TOOLS.length} free PDF tools from ${siteConfig.name}: merge, split, compress, rotate, convert and edit PDF files, almost all of them right in your browser.`;
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ const FAQS = [
   {
     question: "Are my files uploaded to a server?",
     answer:
-      "Only for Word to PDF. Every other tool runs inside your browser, so your PDFs, images and documents stay on your device. Word to PDF sends the .docx to our conversion server, which deletes it right after converting.",
+      "No. Every tool, including Word to PDF, runs inside your browser, so your PDFs, images and documents stay on your device.",
   },
   {
     question: "Which tool should I use to make a PDF smaller?",
@@ -51,9 +51,8 @@ const FAQS = [
   },
 ];
 
-export default async function ToolsPage() {
-  const config = await getSiteConfig();
-  const enabledTools = getConfiguredTools(config);
+export default function ToolsPage() {
+  const enabledTools = getConfiguredTools(DEFAULT_ADMIN_CONFIG);
   const ordered = ALL_TOOLS.filter((tool) => enabledTools.some((t) => t.id === tool.id));
   const itemList = {
     "@context": "https://schema.org",
@@ -125,8 +124,7 @@ export default async function ToolsPage() {
             draft. There is nothing to install and no account to create.
           </p>
           <p>
-            Because the work happens in your browser tab, a document never travels to a server (Word to PDF, which needs a
-            full layout engine, is the one clearly marked exception). That makes the tools a
+            Because the work happens in your browser tab, a document never travels to a server. That makes the tools a
             good fit for contracts, invoices, ID scans and anything else you would rather keep to yourself. When you
             close the tab, everything is gone.
           </p>

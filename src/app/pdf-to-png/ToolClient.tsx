@@ -146,6 +146,7 @@ export default function ToolClient() {
             { question: "Are these real PNG files?", answer: "Yes. Each page is rendered and encoded as image/png." },
             { question: "Can I choose pages?", answer: "Yes. Click thumbnails or enter ranges such as 1-3, 5." },
             { question: "Are files uploaded?", answer: "No. Rendering and ZIP creation happen on your device." },
+            { question: "Why might a high-resolution export take longer?", answer: "Higher DPI creates larger page images and uses more device memory. Try a lower resolution for long PDFs or older devices." },
           ]}
         />
       }

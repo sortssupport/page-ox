@@ -10,10 +10,10 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 import { ALL_TOOLS } from "@/lib/tools";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description: `Learn about ${siteConfig.name}: free PDF tools that run entirely in your browser, so your documents stay private on your own device.`,
+  title: "About Our Free Browser PDF Tools and Mission",
+  description: `Meet ${siteConfig.name}: free PDF tools that work in your browser. We build simple document tools that keep files on your device, with no uploads or account required.`,
   alternates: { canonical: "/about" },
-  openGraph: { title: `About ${siteConfig.name}`, url: "/about", type: "website" },
+  openGraph: { title: `About ${siteConfig.name}'s PDF Tools`, url: "/about", type: "website" },
 };
 
 const VALUES = [

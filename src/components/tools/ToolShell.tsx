@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Lock, ShieldCheck, Zap } from "lucide-react";
 import type { ToolDefinition } from "@/lib/tools";
 import { TOOL_CATEGORIES } from "@/lib/tools";
+import { getAllBlogPosts, getBlogPost } from "@/lib/blog/posts";
 import { cn } from "@/lib/utils";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -33,6 +35,12 @@ interface ToolShellProps {
  */
 export function ToolShell({ tool, children, content, title, description, hideSidebar, className }: ToolShellProps) {
   const category = TOOL_CATEGORIES.find((c) => c.id === tool.category);
+  const relatedGuides = getAllBlogPosts().filter((post) => post.relatedTools.includes(tool.id)).slice(0, 2);
+  const privacyGuide = getBlogPost("are-online-pdf-tools-safe-your-privacy-checklist");
+  const guidePosts = [
+    ...relatedGuides,
+    ...(privacyGuide && !relatedGuides.some((post) => post.slug === privacyGuide.slug) ? [privacyGuide] : []),
+  ].slice(0, 2);
 
   return (
     <div className={cn("container-page py-8 sm:py-12", className)}>
@@ -61,6 +69,23 @@ export function ToolShell({ tool, children, content, title, description, hideSid
           </Card>
           <AdSlot id={`${tool.id}-below-tool`} className="mt-12" />
           {content && <div className="mt-10">{content}</div>}
+          <section aria-labelledby="related-guides-heading" className="mt-10">
+            <h2 id="related-guides-heading" className="text-2xl font-bold text-navy">
+              Helpful PDF guides
+            </h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {guidePosts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="rounded-xl border border-border bg-white p-4 font-semibold text-navy transition-colors hover:border-blue hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                >
+                  {post.title}
+                  <span className="mt-2 block text-sm font-normal text-muted">Read the guide</span>
+                </Link>
+              ))}
+            </div>
+          </section>
           <AdSlot id={`${tool.id}-after-content`} className="mt-10" />
         </section>
 
@@ -72,9 +97,7 @@ export function ToolShell({ tool, children, content, title, description, hideSid
                 <ul className="mt-4 space-y-3 text-sm text-navy-soft">
                   <li className="flex gap-3">
                     <Lock className="mt-0.5 size-4.5 shrink-0 text-blue" aria-hidden="true" />
-                    {tool.processedOnServer
-                      ? "Files are uploaded over HTTPS, converted on our server and deleted right after."
-                      : "Files are processed in your browser and are never uploaded."}
+                    Files are processed in your browser and are never uploaded.
                   </li>
                   <li className="flex gap-3">
                     <Zap className="mt-0.5 size-4.5 shrink-0 text-blue" aria-hidden="true" />

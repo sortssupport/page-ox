@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -7,7 +7,7 @@ import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("organize-pdf")!;
 
-const title = "Organize PDF Pages Online - Reorder, Rotate, Delete & More";
+const title = "Organize PDF Pages - Reorder, Rotate and Delete";
 const description =
   "Organize PDF pages online: reorder, rotate, delete, duplicate and extract pages with undo/redo. Download one combined PDF — free and private in your browser.";
 

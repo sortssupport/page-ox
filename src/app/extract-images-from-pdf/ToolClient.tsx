@@ -133,6 +133,7 @@ export default function ToolClient() {
             { question: "Why are some graphics missing?", answer: "They may be vector paths, text, masks, or an image encoding PDF.js does not expose as pixels." },
             { question: "Does this screenshot each page?", answer: "No. It extracts embedded image objects, so page text and vector graphics are not included." },
             { question: "Are files uploaded?", answer: "No. PDF scanning, image encoding and ZIP creation run locally." },
+            { question: "How can I save vector artwork?", answer: "Render the page with PDF to PNG or PDF to JPG instead; those tools export a page image that includes visible vector graphics and text." },
           ]}
         />
       }

@@ -120,6 +120,7 @@ export default function ToolClient() {
             { question: "Can this read scanned PDFs?", answer: "Yes, when OCR is enabled. Tesseract runs locally on pages with little or no selectable text." },
             { question: "Is the DOCX genuine?", answer: "Yes. It is an Office Open XML document built with the docx library." },
             { question: "Are files uploaded?", answer: "No. Text extraction, OCR and document creation happen in your browser." },
+            { question: "Will the DOCX match the original page layout?", answer: "It preserves extracted text and useful paragraph breaks, but columns, tables and decorative layouts may need editing." },
           ]}
         />
       }

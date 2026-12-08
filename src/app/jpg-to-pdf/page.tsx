@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("jpg-to-pdf")!;
 
 const title = "JPG to PDF Online - Convert Images to PDF";
 const description =
-  "Convert JPG, PNG and other images to PDF online. Reorder pages, choose A4, A3, Letter or custom size, set margins and Fit or Fill — free and private in your browser.";
+  "Convert JPG and PNG images to PDF. Reorder pages, pick A4, Letter or custom sizes, set margins and choose Fit or Fill in your browser without uploading images.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

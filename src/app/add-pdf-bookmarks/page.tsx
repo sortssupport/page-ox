@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";

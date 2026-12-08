@@ -1,7 +1,4 @@
-/** Admin settings: src/lib/admin/config.ts and the server store in src/lib/server/siteConfig.ts */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+/** Static settings defaults and selectors. */
 import {
   applyBlogUpsert,
   getConfiguredTools,
@@ -14,11 +11,6 @@ import {
 import { createDefaultAdminConfig } from "../src/lib/admin/defaults.ts";
 import { assert, runTests } from "./test-helpers.mjs";
 
-const dir = mkdtempSync(join(tmpdir(), "pagexo-admin-test-"));
-process.env.ADMIN_CONFIG_PATH = join(dir, "nested", "admin-config.json");
-// siteConfig.ts imports next/cache; only the uncached read/write functions are exercised here.
-const store = await import("../src/lib/server/siteConfig.ts");
-
 const post = (overrides = {}) => ({
   title: "Hello World",
   excerpt: "x",
@@ -29,8 +21,7 @@ const post = (overrides = {}) => ({
   ...overrides,
 });
 
-try {
-  await runTests("admin-config", {
+await runTests("static-config", {
     "normalize fills defaults and drops unknown / malformed entries": () => {
       const config = normalizeAdminConfig({
         tools: { "merge-pdf": { enabled: false }, "not-a-tool": { enabled: true } },
@@ -73,30 +64,4 @@ try {
       assert.equal(config.blog.posts.length, 3);
       assert.equal(config.blog.posts.find((p) => p.id === "a").title, "Renamed");
     },
-    "server store: defaults when missing, atomic round trip, survives corruption": async () => {
-      assert.deepEqual(await store.readStoredAdminConfig(), createDefaultAdminConfig());
-      const config = createDefaultAdminConfig();
-      config.ads.enabled = true;
-      config.homepage.heroTitle = "Saved on the server";
-      const saved = await store.writeAdminConfig(config);
-      assert.equal(saved.homepage.heroTitle, "Saved on the server");
-      assert.equal((await store.readStoredAdminConfig()).ads.enabled, true);
-      assert.match(readFileSync(process.env.ADMIN_CONFIG_PATH, "utf8"), /Saved on the server/);
-
-      // Concurrent writes are serialized; the last one wins and the file stays valid JSON.
-      await Promise.all(["one", "two", "three"].map((t) => store.writeAdminConfig({ ...config, homepage: { ...config.homepage, heroTitle: t } })));
-      assert.equal((await store.readStoredAdminConfig()).homepage.heroTitle, "three");
-
-      writeFileSync(process.env.ADMIN_CONFIG_PATH, "{ not json");
-      const original = console.error;
-      console.error = () => {};
-      try {
-        assert.deepEqual(await store.readStoredAdminConfig(), createDefaultAdminConfig());
-      } finally {
-        console.error = original;
-      }
-    },
   });
-} finally {
-  rmSync(dir, { recursive: true, force: true });
-}

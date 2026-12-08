@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -6,7 +7,7 @@ import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { SiteBanners } from "@/components/layout/SiteBanners";
 import { SiteConfigProvider } from "@/components/providers/SiteConfigProvider";
 import { toPublicSiteConfig } from "@/lib/admin/config";
-import { getSiteConfig } from "@/lib/server/siteConfig";
+import { DEFAULT_ADMIN_CONFIG } from "@/lib/admin/defaults";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -22,9 +23,9 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 
-/** Site-wide metadata, driven by the SEO settings in the admin panel. */
-export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getSiteConfig();
+/** Site-wide metadata is resolved at build time for the static export. */
+export function generateMetadata(): Metadata {
+  const { seo } = DEFAULT_ADMIN_CONFIG;
   const defaultTitle = seo.defaultTitle || `${siteConfig.name} - Free Online PDF Tools`;
   const titleTemplate = seo.titleTemplate.includes("%s") ? seo.titleTemplate : `%s | ${siteConfig.name}`;
   const description = seo.defaultDescription || siteConfig.description;
@@ -79,8 +80,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const config = await getSiteConfig();
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const config = DEFAULT_ADMIN_CONFIG;
   return (
     <html lang="en" className={`${jakarta.variable} ${bricolage.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-white text-navy antialiased">
@@ -98,7 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <SiteFooter />
         </SiteConfigProvider>
-        <AdSenseScript clientId={config.ads.adsenseClientId || process.env.NEXT_PUBLIC_ADSENSE_CLIENT || ""} />
+        <AdSenseScript />
       </body>
     </html>
   );

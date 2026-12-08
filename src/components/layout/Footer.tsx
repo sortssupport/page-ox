@@ -22,6 +22,14 @@ const LEGAL_LINKS = [
   { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
+const ECOSYSTEM_LINKS = [
+  { href: "https://sortstoolstack.in", label: "Main Hub" },
+  { href: "https://devtools.sortstoolstack.in", label: "Dev Tools" },
+  { href: "https://imvora.sortstoolstack.in", label: "Image Studio" },
+  { href: "https://pulsegrid.sortstoolstack.in", label: "Social & Creator Toolkit" },
+  { href: "https://pageox.sortstoolstack.in", label: "PDF & Document Tools" },
+] as const;
+
 const linkClass = "text-sm text-muted transition-colors duration-200 hover:text-blue";
 
 export function Footer() {
@@ -49,7 +57,7 @@ export function Footer() {
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-white p-3 text-sm leading-relaxed text-navy-soft">
             <Lock className="mt-0.5 size-4 shrink-0 text-blue" aria-hidden="true" />
             <span>
-              Your files are processed in your browser and never uploaded, except Word to PDF, which converts on our server and deletes the file afterward.
+              Your documents are processed in your browser and never uploaded to a conversion server.
             </span>
           </p>
         </div>
@@ -103,6 +111,16 @@ export function Footer() {
                 <Link href={link.href} className={linkClass}>
                   {link.label}
                 </Link>
+              </li>
+            ))}
+          </ul>
+          <h2 className="mt-8 text-sm font-bold text-navy">Our ecosystem</h2>
+          <ul className="mt-4 space-y-2.5">
+            {ECOSYSTEM_LINKS.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className={linkClass}>
+                  {link.label}
+                </a>
               </li>
             ))}
           </ul>

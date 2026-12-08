@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/site";
 import { DEFAULT_MAX_FILE_SIZE_MB } from "@/lib/tools";
 
 export const metadata: Metadata = {
-  title: "FAQ - Frequently Asked Questions",
+  title: "PDF Tools FAQ: Processing, Conversions and Privacy",
   description: `Answers about ${siteConfig.name}: how browser-based PDF processing works, compression results, Word and image conversions, security and the ${DEFAULT_MAX_FILE_SIZE_MB} MB file limit.`,
   alternates: { canonical: "/faq" },
   openGraph: { title: `FAQ - ${siteConfig.name}`, url: "/faq", type: "website" },
@@ -30,7 +30,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How does Page Xo process my files?",
         answer:
-          "Every tool except Word to PDF runs inside your web browser. When you add a file, your browser reads it from your device, the tool works on it in memory, and the result is created locally for you to download. Word to PDF is the one exception: it sends your .docx to our conversion server, which renders it with LibreOffice and deletes it straight after.",
+          "Every tool, including Word to PDF, runs inside your web browser. When you add a file, your browser reads it from your device, processes it in memory, and creates the result locally for you to download.",
       },
       {
         question: "Do I need to create an account or install anything?",
@@ -77,7 +77,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "Can I convert Word to PDF?",
         answer:
-          "Yes. Word to PDF uses LibreOffice Writer’s real PDF export (local LibreOffice or Gotenberg) — not HTML/text extraction. Upload .docx files; older .doc must be re-saved as .docx. Macros and some OLE objects are unsupported; rare complex layouts may still differ slightly from Word.",
+          "Yes. Word to PDF uses Mammoth and jsPDF in your browser to render .docx files. Headings, lists, tables and images are supported, but complex layouts may differ from Word. Older .doc files must be re-saved as .docx.",
       },
       {
         question: "How accurate is PDF to Word?",
@@ -103,7 +103,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "Are my files uploaded to your servers?",
         answer:
-          "Not for any tool except Word to PDF. All other tools process your files in your browser, so they are not sent to our servers and we cannot see, store or recover them. Word to PDF uploads your .docx to our conversion server; it is converted in a temporary folder and deleted straight after. We never share your files with advertisers.",
+          "No. All tools process your files in your browser, so documents are not sent to our servers and we cannot see, store or recover them. We never share your files with advertisers.",
       },
       {
         question: "How can I verify my files are not uploaded?",

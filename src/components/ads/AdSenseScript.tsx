@@ -1,15 +1,12 @@
 import Script from "next/script";
-import { AD_CLIENT_ID_RE } from "@/lib/ads/slots";
+import { getAdSenseClientId } from "@/lib/ads/slots";
 
 /**
- * Loads the AdSense script once per page whenever a publisher ID is configured, even while ads are
- * switched off: Google needs to find it on the site to review and approve it. Ad units only render
- * when ads are switched on in the admin panel (see AdSlot). Auto ads, if wanted, are switched on in
- * the AdSense dashboard and also use this script.
+ * The publisher ID is embedded at build time. Without a valid ID no AdSense script is requested.
  */
-export function AdSenseScript({ clientId }: { clientId: string }) {
-  const id = clientId.trim();
-  if (!AD_CLIENT_ID_RE.test(id)) return null;
+export function AdSenseScript() {
+  const id = getAdSenseClientId();
+  if (!id) return null;
   return (
     <Script
       id="pagexo-adsense-script"

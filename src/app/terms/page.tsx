@@ -6,8 +6,8 @@ import { siteConfig } from "@/lib/site";
 import { DEFAULT_MAX_FILE_SIZE_MB } from "@/lib/tools";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: `The terms that apply when you use ${siteConfig.name}'s free online PDF tools, including acceptable use, file limits and liability.`,
+  title: "Terms of Service for Page Xo Online PDF Tools",
+  description: `Read the terms for ${siteConfig.name}'s free online PDF tools, including acceptable use, browser-based file processing, file size limits and service liability.`,
   alternates: { canonical: "/terms" },
   openGraph: { title: `Terms of Service - ${siteConfig.name}`, url: "/terms", type: "website" },
 };
@@ -38,8 +38,7 @@ export default function TermsPage() {
         <ul>
           <li>You keep full ownership of any files you process. We claim no rights over them.</li>
           <li>
-            Files are processed locally in your browser and are not uploaded to our servers, except for Word to PDF,
-            which converts your .docx on our server and deletes it afterward. See our{" "}
+            Files are processed locally in your browser and are not uploaded to our servers. See our{" "}
             <Link href="/privacy">Privacy Policy</Link>.
           </li>
           <li>

@@ -127,6 +127,7 @@ export default function ToolClient() {
             { question: "Can I reorder images?", answer: "Yes. Use the controls in the file list before converting." },
             { question: "Is transparency preserved?", answer: "PNG alpha is embedded by pdf-lib; PDF viewers composite it on the page." },
             { question: "Are files uploaded?", answer: "No. The PDF is built entirely in your browser." },
+            { question: "Can I add JPG files here?", answer: "This tool accepts PNG files. Use JPG to PDF for JPEG images, or convert them to PNG before adding them." },
           ]}
         />
       }

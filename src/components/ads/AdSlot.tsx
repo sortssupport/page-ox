@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { usePublicSiteConfig } from "@/components/providers/SiteConfigProvider";
+import { useEffect, useRef } from "react";
 import { getAdSlot } from "@/lib/ads/slots";
-import { isAdPreviewEnabled, subscribeAdPreview } from "@/lib/ads/preview";
-import { resolveAdSlotContent } from "@/lib/admin/config";
+import { getAdSenseClientId, getEnvAdUnitId } from "@/lib/ads/slots";
 import { cn } from "@/lib/utils";
 
 interface AdSlotProps {
@@ -12,8 +10,6 @@ interface AdSlotProps {
   id: string;
   className?: string;
 }
-
-const ENV_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
 
 function pushAdSense(): void {
   try {
@@ -44,78 +40,31 @@ function AdSenseUnit({ clientId, adUnitId }: { clientId: string; adUnitId: strin
   );
 }
 
-/** Admin-pasted ad HTML. Injected after hydration; createContextualFragment runs its <script> tags. */
-function CustomAdCode({ code }: { code: string }) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    host.replaceChildren(document.createRange().createContextualFragment(code));
-    if (host.querySelector("ins.adsbygoogle")) pushAdSense();
-    return () => host.replaceChildren();
-  }, [code]);
-  return <div ref={hostRef} className="w-full overflow-hidden" />;
-}
-
 /**
  * One ad placement.
  *
- * - Renders nothing unless ads are switched on, the placement is enabled, and AdSense is connected
- *   (client ID + an ad unit) or the placement has custom code. Never shows fake ads to visitors.
- * - In preview mode (Admin → Ads, stored only in the admin's own browser) every placement is outlined
- *   with its id so the layout can be checked before AdSense fills it.
+ * Renders nothing unless the build includes a valid publisher ID and a configured unit for the
+ * placement. Ads are configured only through public build-time environment variables.
  */
 export function AdSlot({ id, className }: AdSlotProps) {
-  const { ads } = usePublicSiteConfig();
-  const preview = useSyncExternalStore(subscribeAdPreview, isAdPreviewEnabled, () => false);
   const slot = getAdSlot(id);
   if (!slot) return null;
-
-  const content = resolveAdSlotContent(ads, id, ENV_CLIENT_ID);
+  const clientId = getAdSenseClientId();
+  const adUnitId = getEnvAdUnitId(slot);
+  if (!clientId || !adUnitId) return null;
   const { width, height } = slot.size;
+  const rectangular = height >= 250;
   const reserve = height > 0 ? { minHeight: height, maxWidth: width > 0 ? width : undefined } : { minHeight: 100 };
-
-  if (content.kind === "none") {
-    if (!preview) return null;
-    const why =
-      content.reason === "ads-off"
-        ? "ads are switched off"
-        : content.reason === "slot-off"
-          ? "this placement is off"
-          : "AdSense not connected";
-    return (
-      <div
-        data-ad-preview={id}
-        className={cn(
-          "mx-auto flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-3 text-center text-xs text-amber-900",
-          className,
-        )}
-        style={reserve}
-      >
-        <span className="font-bold">Ad: {slot.pageName} - {slot.name}</span>
-        <code className="mt-0.5">{id}</code>
-        <span className="mt-0.5 opacity-75">Preview only ({why})</span>
-      </div>
-    );
-  }
 
   return (
     <aside
       aria-label="Advertisement"
       data-ad-slot-id={id}
-      className={cn(
-        "mx-auto flex w-full flex-col items-center",
-        preview && "rounded-xl outline-2 outline-offset-4 outline-amber-400 outline-dashed",
-        className,
-      )}
+      className={cn("mx-auto flex w-full flex-col items-center", rectangular && "min-h-[250px]", className)}
       style={{ minHeight: reserve.minHeight, maxWidth: reserve.maxWidth }}
     >
       <p className="mb-1 self-start text-[10px] font-medium tracking-wider text-muted/70 uppercase">Advertisement</p>
-      {content.kind === "adsense" ? (
-        <AdSenseUnit key={`${content.clientId}:${content.adUnitId}`} clientId={content.clientId} adUnitId={content.adUnitId} />
-      ) : (
-        <CustomAdCode code={content.code} />
-      )}
+      <AdSenseUnit key={`${clientId}:${adUnitId}`} clientId={clientId} adUnitId={adUnitId} />
     </aside>
   );
 }

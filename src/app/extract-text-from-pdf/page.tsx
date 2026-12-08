@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -8,7 +8,7 @@ import ToolClient from "./ToolClient";
 const tool = getToolBySlug("extract-text-from-pdf")!;
 const title = "Extract Text from PDF Online - PDF to TXT or DOCX";
 const description =
-  "Extract selectable text from PDF files online, choose pages, optionally OCR scanned pages, preview the result, and download TXT or DOCX privately in your browser.";
+  "Extract selectable text from chosen PDF pages, enable OCR for scans, preview results, and download the content as TXT or DOCX locally in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

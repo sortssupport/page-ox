@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("rotate-pdf")!;
 
 const title = "Rotate PDF Online - Free PDF Page Rotator";
 const description =
-  "Rotate PDF pages online by 90°, 180° or 270°. Turn individual pages, a selection, or the whole document. Permanent rotation with pdf-lib — free and private in your browser.";
+  "Rotate PDF pages by 90, 180 or 270 degrees. Choose individual pages or the whole file, preview changes, and download a permanently rotated PDF.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

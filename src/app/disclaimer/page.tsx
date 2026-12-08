@@ -6,7 +6,7 @@ import { PageShell, Prose } from "@/components/layout/PageShell";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Disclaimer",
+  title: "PDF Tool Disclaimer and Conversion Limits",
   description: `Important notes about ${siteConfig.name}: conversion quality limits, file size and device limits, and no warranty for results or third-party advertising.`,
   alternates: { canonical: "/disclaimer" },
   openGraph: { title: `Disclaimer - ${siteConfig.name}`, url: "/disclaimer", type: "website" },
@@ -39,9 +39,8 @@ export default function DisclaimerPage() {
             pages, tables, special fonts and scanned (image-only) PDFs may not convert exactly. Scanned files need OCR.
           </li>
           <li>
-            <strong>Word to PDF</strong> uses LibreOffice (or Gotenberg) for genuine DOCX→PDF export. Layout is usually
-            close to Word, but macros, some OLE objects, missing server fonts and advanced desktop-publishing features
-            may differ. Older .doc files should be saved as .docx first. This is not a text-extraction workaround.
+            <strong>Word to PDF</strong> uses Mammoth and jsPDF in your browser to render DOCX content. Layout, fonts,
+            page breaks and embedded objects may differ from Word. Older .doc files should be saved as .docx first.
           </li>
           <li>
             <strong>Compress PDF</strong> reduces size where possible. Some files are already optimised and may not get

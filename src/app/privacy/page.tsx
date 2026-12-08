@@ -6,8 +6,8 @@ import { PageShell, Prose } from "@/components/layout/PageShell";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: `How ${siteConfig.name} protects your privacy: most PDF tools run in your browser; Word to PDF uses temporary LibreOffice conversion. Files are never permanently stored or shared with advertisers.`,
+  title: "Privacy Policy for Browser-Based PDF Tools",
+  description: `How ${siteConfig.name} protects your privacy: all 24 PDF and document tools process files in your browser. Files are never uploaded, stored, or shared with advertisers.`,
   alternates: { canonical: "/privacy" },
   openGraph: { title: `Privacy Policy - ${siteConfig.name}`, url: "/privacy", type: "website" },
 };
@@ -22,8 +22,8 @@ export default function PrivacyPage() {
       adPage="privacy"
     >
       <Alert variant="success" title="The short version" className="mb-8">
-        Most PDF and image tools run entirely in your browser. Word to PDF uses a temporary server-side LibreOffice
-        conversion, then deletes the upload. Files are never permanently stored or shared with advertisers.
+        Every PDF, image and Word tool runs entirely in your browser. Your files are never uploaded to our servers or
+        shared with advertisers.
       </Alert>
 
       <Prose>
@@ -36,19 +36,12 @@ export default function PrivacyPage() {
         <h2>1. Your files</h2>
         <ul>
           <li>
-            <strong>Browser-side processing (most tools).</strong> Merging, splitting, compressing, rotating, image
-            conversion and similar operations run inside your web browser using your device&apos;s own resources and are
-            not uploaded for processing.
+            <strong>Browser-side processing.</strong> Every tool, including Word to PDF, runs inside your web browser
+            using your device&apos;s own resources. Documents are not uploaded for processing.
           </li>
           <li>
-            <strong>Word to PDF exception.</strong> Accurate DOCX layout requires LibreOffice (or Gotenberg). Those
-            uploads are sent only to our conversion endpoint, written to a temporary directory, converted, and deleted
-            afterward. We do not keep a document archive.
-          </li>
-          <li>
-            <strong>No permanent storage.</strong> Browser tools keep files in memory only while you use them. Server
-            conversions use short-lived temp files that are removed when the request finishes. Results are saved only
-            when you choose to download them.
+            <strong>No server storage.</strong> Files stay in browser memory while you use a tool. Results are saved
+            only when you choose to download them.
           </li>
           <li>
             <strong>Not sent to advertisers.</strong> Your documents, file names and file contents are never provided to
@@ -105,10 +98,9 @@ export default function PrivacyPage() {
 
         <h2>6. Data security</h2>
         <p>
-          The site is served over an encrypted HTTPS connection. Files you process with browser-based tools stay on your
-          device, so they are never exposed to transfer or storage risks on our side. Word to PDF uploads are sent over
-          HTTPS, kept only in a temporary folder while they are converted, and deleted afterward. No online service can guarantee absolute security, so keep
-          your browser and device up to date.
+          The site is served over an encrypted HTTPS connection. All 24 tools, including Word to PDF, process files
+          locally in your browser. Your documents are never uploaded to our servers or stored by us. No online service
+          can guarantee absolute security, so keep your browser and device up to date.
         </p>
 
         <h2>7. Children</h2>

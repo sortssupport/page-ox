@@ -145,6 +145,10 @@ export default function ToolClient() {
               answer:
                 "Markup already flattened into page content, ordinary drawings, comments stored outside /Annots, and reader-specific cloud data are not annotations this tool can remove.",
             },
+            {
+              question: "Can I restore removed annotations?",
+              answer: "The tool creates a cleaned copy and does not change your original file. Keep the original if you may need its annotations later.",
+            },
           ]}
         />
       }

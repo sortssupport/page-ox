@@ -48,8 +48,6 @@ export interface ToolDefinition {
   accepts: ToolAccept;
   maxFiles: number;
   maxFileSizeMB: number;
-  /** True when files are uploaded to our server for processing (everything else runs in the browser). */
-  processedOnServer?: boolean;
 }
 
 export const DEFAULT_MAX_FILE_SIZE_MB = 50;
@@ -327,10 +325,9 @@ export const ALL_TOOLS: readonly ToolDefinition[] = [
   defineTool({
     id: "word-to-pdf",
     name: "Word to PDF",
-    processedOnServer: true,
-    shortDescription: "Convert Word (.docx) to PDF with LibreOffice.",
+    shortDescription: "Convert Word (.docx) to PDF privately in your browser.",
     longDescription:
-      "Convert DOCX to PDF using a genuine LibreOffice Writer export (local or Gotenberg) — not HTML/text extraction. Preserves headings, tables, images and page breaks as accurately as the engine allows. Legacy .doc must be re-saved as .docx.",
+      "Convert DOCX to PDF locally in your browser. Mammoth extracts headings, lists, tables and embedded images for jsPDF rendering; complex layouts may need adjustment. Legacy .doc must be re-saved as .docx.",
     category: "convert",
     icon: "FileText",
     keywords: [
@@ -338,7 +335,7 @@ export const ALL_TOOLS: readonly ToolDefinition[] = [
       "docx to pdf",
       "word to pdf online",
       "convert word to pdf",
-      "docx to pdf libreoffice",
+      "docx to pdf browser",
       "doc to pdf",
     ],
     popular: true,

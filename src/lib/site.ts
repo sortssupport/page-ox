@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Page Xo",
   brand: "PAGE XO",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://pagexo.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://pageox.sortstoolstack.in",
   description:
     "Free online PDF tools that run in your browser. Merge, split, compress, rotate, convert and edit PDF files privately, without uploading them.",
   tagline: "Every PDF tool you need, right in your browser.",

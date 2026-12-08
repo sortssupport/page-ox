@@ -138,6 +138,11 @@ export default function ToolClient() {
               answer:
                 "The detector requires at least two rows and two recurring columns, which intentionally excludes ordinary single-column prose.",
             },
+            {
+              question: "Can scanned tables be converted?",
+              answer:
+                "Enable OCR for scanned pages. Recognition is best effort, so review the preview for digit, punctuation and column errors before using the CSV.",
+            },
           ]}
         />
       }

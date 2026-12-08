@@ -162,6 +162,10 @@ export default function ToolClient() {
               question: "Can I edit a password-protected PDF?",
               answer: "No. pdf-lib cannot decrypt protected PDFs. Remove the password in a trusted PDF reader first.",
             },
+            {
+              question: "Are bookmark page numbers zero-based?",
+              answer: "No. Enter the page number as it appears in the document, starting with page 1.",
+            },
           ]}
         />
       }

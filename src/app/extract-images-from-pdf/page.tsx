@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -8,7 +8,7 @@ import ToolClient from "./ToolClient";
 const tool = getToolBySlug("extract-images-from-pdf")!;
 const title = "Extract Images from PDF Online - Save PDF Pictures";
 const description =
-  "Extract embedded images from PDF files online. Preview dimensions and sizes, download individual JPG or PNG files, or save everything as a ZIP — privately in your browser.";
+  "Extract embedded PDF images, preview each file's dimensions and size, then download JPG or PNG images individually or together as a ZIP in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

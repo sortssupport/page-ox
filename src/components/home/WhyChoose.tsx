@@ -4,7 +4,7 @@ const REASONS = [
   {
     icon: ShieldCheck,
     title: "Private by design",
-    text: "PDFs are processed in your browser and never uploaded. Only Word to PDF uses our server, and it deletes files right after converting.",
+    text: "Every document is processed in your browser and never uploaded to a conversion server.",
   },
   {
     icon: Gauge,

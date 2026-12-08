@@ -3,9 +3,8 @@ import { ALL_TOOLS } from "@/lib/tools";
 /**
  * Every ad placement on the site, generated per page: 3-4 placements on each public page.
  *
- * When AdSense is connected (Admin → Ads: client ID + default ad unit, ads switched on) every enabled
- * placement renders a responsive AdSense unit. Each placement can be switched off, or given its own
- * ad unit ID / custom code in the admin panel.
+ * When AdSense publisher and placement IDs are configured at build time, supported placements render
+ * responsive AdSense units. Missing or invalid IDs leave the placement empty.
  *
  * Placement rules (AdSense policy): never inside or directly against the upload / download controls,
  * always labelled "Advertisement", and no ads on error pages or the admin area.
@@ -177,6 +176,24 @@ export const AD_GROUPS: readonly AdPageGroup[] = ["home", "listing", "tool", "co
 export const AD_UNIT_ID_RE = /^\d{6,20}$/;
 /** AdSense publisher ("data-ad-client") ids. */
 export const AD_CLIENT_ID_RE = /^ca-pub-\d{10,20}$/;
+
+export function getAdSenseClientId(): string {
+  const id = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "").trim();
+  return AD_CLIENT_ID_RE.test(id) ? id : "";
+}
+
+/** Resolve the optional build-time ad unit configured for a supported placement. */
+export function getEnvAdUnitId(slot: AdSlotConfig): string {
+  if (!slot.enabled) return "";
+  const id = slot.id;
+  const configured = id.endsWith("-sidebar")
+    ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR
+    : id.endsWith("-top")
+      ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP
+      : process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW;
+  const value = configured?.trim() ?? "";
+  return AD_UNIT_ID_RE.test(value) ? value : "";
+}
 
 /** The /ads.txt line that authorizes Google to sell ads for this publisher, or null for an invalid ID. */
 export function buildAdsTxt(clientId: string): string | null {

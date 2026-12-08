@@ -8,8 +8,8 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description: `Get in touch with the ${siteConfig.name} team for support, bug reports, feature requests or privacy questions at ${siteConfig.contactEmail}.`,
+  title: "Contact Page Xo for PDF Tool Help and Feedback",
+  description: `Contact the ${siteConfig.name} team for PDF tool support, bug reports, feature requests or privacy questions. Send us a message or email ${siteConfig.contactEmail}.`,
   alternates: { canonical: "/contact" },
   openGraph: { title: `Contact ${siteConfig.name}`, url: "/contact", type: "website" },
 };

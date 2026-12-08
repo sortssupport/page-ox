@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FileText, ShieldCheck, TriangleAlert } from "lucide-react";
+import { useState } from "react";
+import { FileText } from "lucide-react";
 import { getToolBySlug } from "@/lib/tools";
 import {
-  fetchWordToPdfStatus,
   wordToPdf,
   WORD_TO_PDF_LIMITATIONS,
   WORD_TO_PDF_NOTE,
-  type DocxEngineStatus,
   type WordToPdfBatchResult,
 } from "@/lib/pdf/wordToPdf";
 import { downloadBlob, formatBytes, getExtension } from "@/lib/utils";
@@ -26,40 +24,13 @@ const tool = getToolBySlug("word-to-pdf")!;
 
 export default function ToolClient() {
   const [files, setFiles] = useState<File[]>([]);
-  const [engine, setEngine] = useState<DocxEngineStatus | null>(null);
-  const [engineLoading, setEngineLoading] = useState(true);
   const [result, setResult] = useState<WordToPdfBatchResult | null>(null);
   const proc = useToolProcess();
 
   const busy = proc.status === "processing";
   const done = proc.status === "success" && result !== null;
-  const engineReady = Boolean(engine?.available);
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
   const invalid = files.find((f) => getExtension(f.name) !== ".docx");
-
-  useEffect(() => {
-    let cancelled = false;
-    // engineLoading starts as true; this effect runs once on mount.
-    fetchWordToPdfStatus()
-      .then((status) => {
-        if (!cancelled) setEngine(status);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setEngine({
-            available: false,
-            engine: null,
-            detail: "Could not check the conversion engine.",
-          });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setEngineLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   function updateFiles(next: File[]) {
     setFiles(next);
@@ -68,7 +39,7 @@ export default function ToolClient() {
   }
 
   async function handleConvert() {
-    if (files.length === 0 || !engineReady || invalid) return;
+    if (files.length === 0 || invalid) return;
     const output = await proc.run(async (signal) =>
       wordToPdf(files, {
         signal,
@@ -107,39 +78,38 @@ export default function ToolClient() {
       content={
         <ToolContent
           name="Word to PDF"
-          intro="Convert .docx files with a real LibreOffice rendering engine — not a text scrape. Headings, tables, images and page breaks stay far closer to Word than browser-only HTML export."
+          intro="Convert .docx files to PDF entirely in your browser. Your document never leaves your device; complex Word layouts may need minor adjustments."
           steps={[
             "Upload one or more .docx files. Filenames and sizes appear so you can confirm the right documents.",
-            "Wait for the engine status to show LibreOffice or Gotenberg is online.",
-            "Press Convert. Progress covers upload, LibreOffice rendering, and download.",
+            "Press Convert. Mammoth extracts the document structure and jsPDF renders it locally.",
             "Preview the PDF (single file) and download. Multiple files arrive as a ZIP of PDFs.",
           ]}
           tips={[
-            "This tool never pretends mammoth/jsPDF text extraction is a complete Word conversion.",
-            "For best font fidelity, install common Office fonts on the conversion host (or use a Gotenberg image that includes them).",
+            "Headings, text, lists, tables and embedded images are supported; compare the result with your original.",
+            "The PDF uses browser-available fonts, so typography can differ from Microsoft Word.",
             "Password-protected and legacy .doc files are rejected with a clear error — re-save as .docx first.",
-            "Corrupted packages (invalid OOXML/ZIP) are blocked before LibreOffice runs.",
+            "Documents are limited to 40 MB each and 50 MB combined per conversion.",
           ]}
           faqs={[
             {
-              question: "How is this different from “HTML to PDF” converters?",
+              question: "Are my documents uploaded?",
               answer:
-                "We send your DOCX through LibreOffice Writer’s PDF export (locally or via Gotenberg). That preserves layout far better than extracting text to HTML and redrawing it.",
+                "No. Mammoth and jsPDF process the DOCX in your browser. Your document is not sent to PageOx or a conversion service.",
             },
             {
               question: "Will the PDF match Word exactly?",
               answer:
-                "Usually very closely for text, headings, tables, images and page breaks. Macros, some OLE objects, and rare desktop-publishing tricks may differ. Missing fonts on the server can substitute typefaces.",
+                "Not always. Text, headings, lists, tables and images are rendered from the document structure, but complex layouts, embedded objects, page breaks and fonts may differ.",
             },
             {
-              question: "Why is the engine offline?",
+              question: "Which Word formats are supported?",
               answer:
-                "Install LibreOffice and set LIBREOFFICE_PATH, or run `docker compose up gotenberg` and set GOTENBERG_URL. The status banner explains what is missing.",
+                "Only .docx (Office Open XML) documents are supported. Open legacy .doc files in Word and save them as .docx first.",
             },
             {
-              question: "Are my documents stored?",
+              question: "Can I convert multiple documents?",
               answer:
-                "Uploads are written to a temporary directory for conversion and deleted afterward. Nothing is kept as a permanent document archive.",
+                "Yes. Convert up to 10 documents in one batch; each PDF is included in a ZIP download.",
             },
           ]}
         />
@@ -148,46 +118,7 @@ export default function ToolClient() {
       <div className="space-y-6">
         {!done && (
           <>
-            {engineLoading ? (
-              <Alert variant="info" title="Checking conversion engine">
-                Looking for LibreOffice or Gotenberg…
-              </Alert>
-            ) : engineReady ? (
-              <Alert variant="success" title="LibreOffice engine ready">
-                <span className="inline-flex items-start gap-2">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {engine?.detail} Documents are rendered with a genuine Writer → PDF export, not browser text
-                    extraction.
-                  </span>
-                </span>
-              </Alert>
-            ) : (
-              <Alert variant="warning" title="Conversion engine unavailable">
-                <span className="inline-flex items-start gap-2">
-                  <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {engine?.detail}
-                    <span className="mt-2 block text-sm">
-                      Start Gotenberg with <code className="rounded bg-white/70 px-1">docker compose up gotenberg</code>{" "}
-                      and set <code className="rounded bg-white/70 px-1">GOTENBERG_URL</code>, or install LibreOffice and
-                      set <code className="rounded bg-white/70 px-1">LIBREOFFICE_PATH</code>.
-                    </span>
-                  </span>
-                </span>
-              </Alert>
-            )}
-
-            <FileUploader
-              tool={tool}
-              value={files}
-              onChange={updateFiles}
-              disabled={busy || !engineReady}
-              title="Drop Word documents here"
-              description="DOCX only — up to 10 files. Legacy .doc must be re-saved as .docx."
-            />
-
-            <Alert variant="info" title="About this conversion">
+            <Alert variant="info" title="Private browser conversion">
               {WORD_TO_PDF_NOTE}
               <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
                 {WORD_TO_PDF_LIMITATIONS.map((item) => (
@@ -195,6 +126,15 @@ export default function ToolClient() {
                 ))}
               </ul>
             </Alert>
+
+            <FileUploader
+              tool={tool}
+              value={files}
+              onChange={updateFiles}
+              disabled={busy}
+              title="Drop Word documents here"
+              description="DOCX only — up to 10 files, 40 MB each. Legacy .doc must be re-saved as .docx."
+            />
 
             {invalid && (
               <Alert variant="warning" title="Unsupported file type">
@@ -253,7 +193,6 @@ export default function ToolClient() {
           <div className="space-y-4">
             <Alert variant="info" title="Conversion notes">
               {result.note}
-              <p className="mt-1 text-sm">Engine: {result.engine}</p>
             </Alert>
             {previewBlob ? (
               <PdfPreview file={previewBlob} maxPages={30} thumbnailWidth={150} />
@@ -272,7 +211,7 @@ export default function ToolClient() {
               size="lg"
               onClick={handleConvert}
               loading={busy}
-              disabled={!engineReady || files.length === 0 || Boolean(invalid) || busy}
+              disabled={files.length === 0 || Boolean(invalid) || busy}
               leftIcon={<FileText className="size-5" aria-hidden="true" />}
             >
               Convert to PDF

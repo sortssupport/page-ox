@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("pdf-to-word")!;
 
 const title = "PDF to Word Online - Convert PDF to Editable DOCX";
 const description =
-  "Convert PDF to Word (.docx) online. Extract text, detect headings and paragraphs, pull images when possible, and download a real DOCX. Scanned PDFs need OCR — free in your browser.";
+  "Convert PDF to editable Word DOCX in your browser. Extract text, headings and images where possible; scanned PDFs can use OCR. Review the layout before sharing.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

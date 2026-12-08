@@ -7,20 +7,18 @@ import { PageShell } from "@/components/layout/PageShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { formatPostDate, getReadingMinutes } from "@/lib/blog/posts";
-import { getSiteBlogPosts } from "@/lib/server/blog";
+import { formatPostDate, getAllBlogPosts, getReadingMinutes } from "@/lib/blog/posts";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Blog - PDF Tips, Guides and Privacy",
-  description: `Practical guides for working with PDFs: compressing, merging, splitting and converting files, plus privacy tips from the ${siteConfig.name} team.`,
+  title: "PDF Guides and Tips for Better Document Work",
+  description: `Practical PDF guides for compressing, merging, splitting and converting documents, with browser-based privacy tips and clear steps from the ${siteConfig.name} team.`,
   alternates: { canonical: "/blog" },
   openGraph: { title: `Blog - ${siteConfig.name}`, url: "/blog", type: "website" },
 };
 
-export default async function BlogIndexPage() {
-  const posts = await getSiteBlogPosts();
-
+export default function BlogIndexPage() {
+  const posts = getAllBlogPosts();
   return (
     <>
       <JsonLd

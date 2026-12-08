@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("pdf-to-png")!;
-const title = "PDF to PNG Online - Convert PDF Pages to PNG Images";
+const title = "PDF to PNG Online - Convert PDF Pages to PNG";
 const description =
-  "Convert PDF pages to lossless PNG images online. Choose DPI, select pages, preview results, and download images individually or as a ZIP — private in your browser.";
+  "Convert PDF pages to lossless PNG images, choose DPI and pages, preview results, then download images individually or as a ZIP, all in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

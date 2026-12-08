@@ -7,8 +7,7 @@ import { DEFAULT_ADMIN_CONFIG } from "@/lib/admin/defaults";
 const SiteConfigContext = createContext<PublicSiteConfig>(toPublicSiteConfig(DEFAULT_ADMIN_CONFIG));
 
 /**
- * Provides the public part of the site-wide admin configuration (tool switches, ads) to Client
- * Components. The root layout reads it on the server, so visitors and server rendering agree.
+ * Provides build-time tool defaults to Client Components so they agree with the static markup.
  */
 export function SiteConfigProvider({ value, children }: { value: PublicSiteConfig; children: ReactNode }) {
   return <SiteConfigContext.Provider value={value}>{children}</SiteConfigContext.Provider>;

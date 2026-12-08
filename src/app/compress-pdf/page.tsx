@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("compress-pdf")!;
 
 const title = "Compress PDF Online - Free PDF Compressor";
 const description =
-  "Compress PDF files online for free. Choose High, Recommended or Low compression, see the real size reduction, and download a smaller PDF — processed securely in your browser.";
+  "Compress PDF files online with High, Recommended or Low settings. Compare the size reduction and download a smaller file processed in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

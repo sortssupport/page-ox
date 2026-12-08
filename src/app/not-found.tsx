@@ -1,5 +1,13 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/Button";
+
+export const metadata: Metadata = {
+  title: "Page Not Found | Browser-Based PDF Tools",
+  description:
+    "The requested page was not found. Return to Page Xo to merge, convert, edit or organize PDF and Word files with free tools that run in your browser.",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (

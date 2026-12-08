@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -7,7 +7,7 @@ import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("merge-pdf")!;
 
-const title = "Merge PDF Online - Free PDF Combiner";
+const title = "Merge PDF Online - Combine PDF Files Free";
 const description =
   "Merge multiple PDF files into one document online. Drag to reorder, preview pages, and combine PDFs securely in your browser — free, fast, no upload.";
 

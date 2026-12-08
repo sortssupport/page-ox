@@ -57,7 +57,6 @@ export function Header() {
   const menuOpen = menuPath === pathname;
   const searchOpen = searchPath === pathname;
   const convertOpen = convertPath === pathname;
-  const isAdmin = pathname.startsWith("/admin");
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
@@ -125,11 +124,9 @@ export function Header() {
       active ? "bg-blue-soft text-blue-dark" : "text-navy-soft hover:bg-surface-strong hover:text-navy",
     );
 
-  // Admin has its own full-screen shell — skip the public chrome.
-  if (isAdmin) return null;
-
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-white/90 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-white/90 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Logo />
 
@@ -236,6 +233,8 @@ export function Header() {
         </div>
       )}
 
+      </header>
+
       {menuOpen && (
         <div
           id="mobile-menu"
@@ -299,6 +298,6 @@ export function Header() {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }

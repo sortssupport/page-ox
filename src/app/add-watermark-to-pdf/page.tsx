@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("add-watermark-to-pdf")!;
 
 const title = "Add Watermark to PDF Online - Text or Image Stamp";
 const description =
-  "Add a text or image watermark to PDF pages. Control font, color, opacity, rotation and position (including diagonal), preview with pdf-lib, then download — free in your browser.";
+  "Add text or image watermarks to PDF pages. Set font, color, opacity, angle and position, preview the result, then download your file in the browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

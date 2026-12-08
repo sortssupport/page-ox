@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -7,9 +7,9 @@ import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("split-pdf")!;
 
-const title = "Split PDF Online - Free PDF Splitter";
+const title = "Split PDF Online - Extract Pages and Ranges";
 const description =
-  "Split a PDF into separate files online. Choose every page, custom ranges like 1-5 and 8-12, or select pages with thumbnails. Free, secure, and processed in your browser.";
+  "Split a PDF into single pages or custom ranges such as 1-5 and 8-12. Preview selection, download separate PDFs or a ZIP, processed privately in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

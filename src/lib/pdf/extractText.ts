@@ -1,4 +1,4 @@
-import { Document, Packer, Paragraph, TextRun } from "docx";
+import type { Paragraph as DocxParagraph } from "docx";
 import type { PDFPageProxy } from "pdfjs-dist";
 import { destroyPdfJs, loadPdfJs, resolvePageSelection } from "./loadPdf";
 import { releaseCanvas, renderPageToCanvas } from "./preview";
@@ -166,8 +166,9 @@ async function ocrPage(
   }
 }
 
-function buildDocx(pages: readonly ExtractedTextPage[]): Promise<Blob> {
-  const children: Paragraph[] = [];
+async function buildDocx(pages: readonly ExtractedTextPage[]): Promise<Blob> {
+  const { Document, Packer, Paragraph, TextRun } = await import("docx");
+  const children: DocxParagraph[] = [];
   pages.forEach((page, pageIndex) => {
     const paragraphs = page.paragraphs.length > 0 ? page.paragraphs : [""];
     paragraphs.forEach((text, paragraphIndex) => {

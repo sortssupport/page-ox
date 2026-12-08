@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +9,7 @@ const tool = getToolBySlug("extract-pdf-pages")!;
 
 const title = "Extract PDF Pages Online - Free Page Extractor";
 const description =
-  "Extract selected PDF pages online. Click thumbnails or type ranges like 1-3, 5, 8-10. Download one PDF or multiple files as a ZIP — free, private, in your browser.";
+  "Extract PDF pages by clicking thumbnails or entering ranges like 1-3, 5 and 8-10. Download selected pages as a PDF or ZIP, processed in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

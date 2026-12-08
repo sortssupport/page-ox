@@ -1,15 +1,4 @@
-import {
-  AlignmentType,
-  Document,
-  HeadingLevel,
-  ImageRun,
-  LevelFormat,
-  Packer,
-  PageOrientation,
-  Paragraph,
-  Tab,
-  TextRun,
-} from "docx";
+import type { Paragraph as DocxParagraph, TextRun as DocxTextRun } from "docx";
 import type { PDFPageProxy } from "pdfjs-dist";
 import { destroyPdfJs, getPdfJs, loadPdfJs } from "./loadPdf";
 import { canvasToBlob, releaseCanvas, renderPageToCanvas } from "./preview";
@@ -119,10 +108,11 @@ export async function pdfToWord(input: PdfInput, options: PdfToWordOptions = {})
     }
 
     onProgress?.(70, "Building Word document");
+    const docx = await import("docx");
     const bodySize = estimateBodySize(pages) || 11;
-    const children: Paragraph[][] = pages.map((p) => buildPageParagraphs(p, bodySize));
+    const children: DocxParagraph[][] = pages.map((p) => buildPageParagraphs(p, bodySize, docx));
 
-    const word = new Document({
+    const word = new docx.Document({
       creator: "Page Xo",
       title: "Converted from PDF",
       description: "Created with Page Xo — genuine OOXML DOCX",
@@ -133,9 +123,9 @@ export async function pdfToWord(input: PdfInput, options: PdfToWordOptions = {})
             levels: [
               {
                 level: 0,
-                format: LevelFormat.BULLET,
+                format: docx.LevelFormat.BULLET,
                 text: "\u2022",
-                alignment: AlignmentType.LEFT,
+                alignment: docx.AlignmentType.LEFT,
                 style: { paragraph: { indent: { left: 720, hanging: 360 } } },
               },
             ],
@@ -152,7 +142,7 @@ export async function pdfToWord(input: PdfInput, options: PdfToWordOptions = {})
               size: {
                 width: landscape ? Math.max(w, h) : Math.min(w, h),
                 height: landscape ? Math.min(w, h) : Math.max(w, h),
-                orientation: landscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+                orientation: landscape ? docx.PageOrientation.LANDSCAPE : docx.PageOrientation.PORTRAIT,
               },
               margin: {
                 top: 1080,
@@ -162,13 +152,13 @@ export async function pdfToWord(input: PdfInput, options: PdfToWordOptions = {})
               },
             },
           },
-          children: paras.length > 0 ? paras : [new Paragraph({ children: [new TextRun("")] })],
+          children: paras.length > 0 ? paras : [new docx.Paragraph({ children: [new docx.TextRun("")] })],
         };
       }),
     });
 
     onProgress?.(90, "Packaging DOCX");
-    const blob = await Packer.toBlob(word);
+    const blob = await docx.Packer.toBlob(word);
 
     // Sanity: Packer must produce a real OOXML ZIP, never plain text.
     const header = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
@@ -833,19 +823,22 @@ function joinLine(block: Block, segs: Seg[]): void {
   }
 }
 
-const HEADINGS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3] as const;
-
 type FlowItem =
   | { kind: "block"; y: number; block: Block }
   | { kind: "image"; y: number; image: PageImage };
 
-function buildPageParagraphs(page: ExtractedPage, bodySize: number): Paragraph[] {
+function buildPageParagraphs(
+  page: ExtractedPage,
+  bodySize: number,
+  docx: typeof import("docx"),
+): DocxParagraph[] {
   const flow: FlowItem[] = [
     ...buildBlocks(page).map((block) => ({ kind: "block" as const, y: block.lastY, block })),
     ...page.images.map((image) => ({ kind: "image" as const, y: image.y, image })),
   ].sort((a, b) => a.y - b.y);
 
-  const paragraphs: Paragraph[] = [];
+  const headings = [docx.HeadingLevel.HEADING_1, docx.HeadingLevel.HEADING_2, docx.HeadingLevel.HEADING_3] as const;
+  const paragraphs: DocxParagraph[] = [];
   for (const item of flow) {
     if (item.kind === "image") {
       const img = item.image;
@@ -854,9 +847,9 @@ function buildPageParagraphs(page: ExtractedPage, bodySize: number): Paragraph[]
       const displayW = Math.max(24, Math.round(img.widthPx * scale));
       const displayH = Math.max(24, Math.round(img.heightPx * scale));
       paragraphs.push(
-        new Paragraph({
+        new docx.Paragraph({
           children: [
-            new ImageRun({
+            new docx.ImageRun({
               type: img.type,
               data: img.data,
               transformation: { width: displayW, height: displayH },
@@ -874,16 +867,16 @@ function buildPageParagraphs(page: ExtractedPage, bodySize: number): Paragraph[]
 
     const ratio = block.size / bodySize;
     const isHeading = !block.bullet && ratio >= 1.25 && text.length <= 200 && block.lines <= 3;
-    const heading = isHeading ? HEADINGS[ratio >= 1.8 ? 0 : ratio >= 1.45 ? 1 : 2] : undefined;
+    const heading = isHeading ? headings[ratio >= 1.8 ? 0 : ratio >= 1.45 ? 1 : 2] : undefined;
 
-    const runs: TextRun[] = [];
+    const runs: DocxTextRun[] = [];
     for (const seg of block.segs) {
       const parts = seg.text.split("\t");
       parts.forEach((part, i) => {
-        if (i > 0) runs.push(new TextRun({ children: [new Tab()] }));
+        if (i > 0) runs.push(new docx.TextRun({ children: [new docx.Tab()] }));
         if (part) {
           runs.push(
-            new TextRun({
+            new docx.TextRun({
               text: part,
               size: Math.max(2, Math.round(seg.size * 2)),
               font: seg.font,
@@ -898,10 +891,10 @@ function buildPageParagraphs(page: ExtractedPage, bodySize: number): Paragraph[]
 
     const indentPt = block.bullet || block.centered ? 0 : Math.max(0, block.firstX - page.minX);
     paragraphs.push(
-      new Paragraph({
+      new docx.Paragraph({
         children: runs,
         heading,
-        alignment: block.centered ? AlignmentType.CENTER : undefined,
+        alignment: block.centered ? docx.AlignmentType.CENTER : undefined,
         numbering: block.bullet ? { reference: "bullets", level: 0 } : undefined,
         indent: indentPt > block.size * 1.5 ? { left: Math.round(Math.min(indentPt, page.width * 0.5) * 20) } : undefined,
         spacing: { after: block.bullet ? 60 : heading ? 160 : 140 },

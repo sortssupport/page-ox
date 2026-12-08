@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -7,9 +7,9 @@ import ToolClient from "./ToolClient";
 
 const tool = getToolBySlug("pdf-to-jpg")!;
 
-const title = "PDF to JPG Online - Convert PDF Pages to JPEG Images";
+const title = "PDF to JPG Online - Convert PDF Pages to JPG";
 const description =
-  "Convert PDF pages to JPG online. Choose quality and DPI, select pages, preview images with real dimensions, and download individually or as a ZIP — free and private in your browser.";
+  "Convert PDF pages to JPG images with chosen quality and DPI. Select pages, preview dimensions, and download results individually or as a ZIP in your browser.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

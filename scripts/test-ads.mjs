@@ -1,5 +1,13 @@
 ﻿/** Ad placements: src/lib/ads/slots.ts, resolveAdSlotContent and /ads.txt */
-import { AD_CLIENT_ID_RE, AD_SLOTS, buildAdsTxt, AD_UNIT_ID_RE, getAdSlotsByPage } from "../src/lib/ads/slots.ts";
+import {
+  AD_CLIENT_ID_RE,
+  AD_SLOTS,
+  buildAdsTxt,
+  AD_UNIT_ID_RE,
+  getAdSenseClientId,
+  getAdSlotsByPage,
+  getEnvAdUnitId,
+} from "../src/lib/ads/slots.ts";
 import { normalizeAdminConfig, resolveAdSlotContent } from "../src/lib/admin/config.ts";
 import { createDefaultAdminConfig } from "../src/lib/admin/defaults.ts";
 import { ALL_TOOLS } from "../src/lib/tools.ts";
@@ -72,6 +80,40 @@ await runTests("ads", {
       assert.ok(!AD_CLIENT_ID_RE.test("pub-1234567890123456"));
       assert.ok(AD_UNIT_ID_RE.test("1234567890"));
       assert.ok(!AD_UNIT_ID_RE.test("12ab"));
+    },
+
+    "build-time environment IDs configure only supported placements": () => {
+      const names = [
+        "NEXT_PUBLIC_ADSENSE_CLIENT_ID",
+        "NEXT_PUBLIC_ADSENSE_CLIENT",
+        "NEXT_PUBLIC_ADSENSE_SLOT_TOP",
+        "NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR",
+        "NEXT_PUBLIC_ADSENSE_SLOT_BELOW",
+      ];
+      const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+      try {
+        names.forEach((name) => delete process.env[name]);
+        assert.equal(getAdSenseClientId(), "");
+        assert.equal(getEnvAdUnitId(AD_SLOTS.find((slot) => slot.id === "tools-top")), "");
+
+        process.env.NEXT_PUBLIC_ADSENSE_CLIENT = "ca-pub-1234567890123456";
+        process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP = "1234567890";
+        process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR = "2345678901";
+        process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW = "3456789012";
+        assert.equal(getAdSenseClientId(), "ca-pub-1234567890123456");
+        assert.equal(getEnvAdUnitId(AD_SLOTS.find((slot) => slot.id === "tools-top")), "1234567890");
+        assert.equal(getEnvAdUnitId(AD_SLOTS.find((slot) => slot.id === "merge-pdf-sidebar")), "2345678901");
+        assert.equal(getEnvAdUnitId(AD_SLOTS.find((slot) => slot.id === "merge-pdf-below-tool")), "3456789012");
+        assert.equal(getEnvAdUnitId(AD_SLOTS.find((slot) => slot.id === "site-footer-top")), "");
+
+        process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = "invalid";
+        assert.equal(getAdSenseClientId(), "");
+      } finally {
+        names.forEach((name) => {
+          if (previous[name] === undefined) delete process.env[name];
+          else process.env[name] = previous[name];
+        });
+      }
     },
 
     "ads.txt line": () => {

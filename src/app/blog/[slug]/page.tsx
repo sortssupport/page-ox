@@ -10,27 +10,19 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { formatPostDate, getReadingMinutes } from "@/lib/blog/posts";
-import { getSiteBlogPost, getSiteBlogPosts } from "@/lib/server/blog";
+import { formatPostDate, getAllBlogPosts, getBlogPost, getReadingMinutes } from "@/lib/blog/posts";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { getToolBySlug } from "@/lib/tools";
 
 type Params = { slug: string };
 
-/**
- * Articles published from the admin panel after the build are rendered on first request. The root
- * layout reads the pathname in client components (header, banners, footer), so let this route block
- * on that request instead of failing instant-navigation validation; pre-built articles stay static.
- */
-export const instant = false;
-
-export async function generateStaticParams(): Promise<Params[]> {
-  return (await getSiteBlogPosts()).map((post) => ({ slug: post.slug }));
+export function generateStaticParams(): Params[] {
+  return getAllBlogPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getSiteBlogPost(slug);
+  const post = getBlogPost(slug);
   if (!post) return { title: "Article not found", robots: { index: false } };
 
   return {
@@ -70,7 +62,7 @@ export default function BlogPostPage({ params }: { params: Promise<Params> }) {
 
 async function BlogPostContent({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const posts = await getSiteBlogPosts();
+  const posts = getAllBlogPosts();
   const post = posts.find((p) => p.slug === slug);
   if (!post) notFound();
 

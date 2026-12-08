@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Megaphone, Wrench } from "lucide-react";
 import type { AdminConfig } from "@/lib/admin/types";
 
@@ -23,11 +20,8 @@ function safeHref(href: string): string | null {
   }
 }
 
-/** Maintenance notice and announcement bar, configured in the admin panel. Hidden on admin routes. */
+/** Static maintenance notice and announcement bar. */
 export function SiteBanners({ maintenance, announcement }: SiteBannersProps) {
-  const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return null;
-
   const showMaintenance = maintenance.enabled && maintenance.message.trim().length > 0;
   const showAnnouncement = announcement.enabled && announcement.text.trim().length > 0;
   if (!showMaintenance && !showAnnouncement) return null;
