@@ -195,6 +195,68 @@ export function getEnvAdUnitId(slot: AdSlotConfig): string {
   return AD_UNIT_ID_RE.test(value) ? value : "";
 }
 
+/**
+ * Placements that sit inside a list of cards (a "feed"), where an AdSense In-feed unit belongs.
+ * Google advises against In-feed units in sidebars, so those only ever use a display unit.
+ */
+export const IN_FEED_SLOT_IDS: ReadonlySet<string> = new Set([
+  "home-popular-tools",
+  "home-between-tools",
+  "tools-middle",
+  "blog-middle",
+]);
+
+/** In-feed "data-ad-layout-key" values, e.g. "-ha-f+1v-4r+6l". */
+export const AD_LAYOUT_KEY_RE = /^[-+a-z0-9]{1,40}$/i;
+
+export type EnvAdUnit =
+  | { adUnitId: string; format: "auto" }
+  | { adUnitId: string; format: "autorelaxed" }
+  | { adUnitId: string; format: "fluid"; layoutKey: string };
+
+/**
+ * End-of-content placements, where an AdSense Multiplex unit (a grid of native ads) belongs:
+ * every "...-bottom" placement and the homepage spot above the FAQ.
+ */
+export function isEndOfContentSlot(slotId: string): boolean {
+  return slotId.endsWith("-bottom") || slotId === "home-footer-above";
+}
+
+/** The build-time Multiplex unit ("autorelaxed"), when its slot ID is set and valid. */
+export function getEnvMultiplexUnit(): EnvAdUnit | null {
+  const adUnitId = (process.env.NEXT_PUBLIC_ADSENSE_SLOT_MULTIPLEX ?? "").trim();
+  return AD_UNIT_ID_RE.test(adUnitId) ? { adUnitId, format: "autorelaxed" } : null;
+}
+
+/** The build-time In-feed unit, when both its slot ID and layout key are set and valid. */
+export function getEnvInFeedUnit(): EnvAdUnit | null {
+  // Literal process.env.NEXT_PUBLIC_* reads so Next inlines them into the static export.
+  const adUnitId = (process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED ?? "").trim();
+  const layoutKey = (process.env.NEXT_PUBLIC_ADSENSE_INFEED_LAYOUT_KEY ?? "").trim();
+  if (!AD_UNIT_ID_RE.test(adUnitId) || !AD_LAYOUT_KEY_RE.test(layoutKey)) return null;
+  return { adUnitId, format: "fluid", layoutKey };
+}
+
+/**
+ * The ad unit a placement renders:
+ *   1. feed placements use the In-feed unit when one is configured;
+ *   2. end-of-content placements use the Multiplex unit when one is configured;
+ *   3. otherwise the matching display unit (TOP / SIDEBAR / BELOW);
+ *   4. non-sidebar placements without a display unit fall back to the In-feed unit,
+ *      so one In-feed unit is enough to fill every page.
+ */
+export function getEnvAdUnit(slot: AdSlotConfig): EnvAdUnit | null {
+  if (!slot.enabled) return null;
+  const inFeed = getEnvInFeedUnit();
+  if (inFeed && IN_FEED_SLOT_IDS.has(slot.id)) return inFeed;
+  const multiplex = getEnvMultiplexUnit();
+  if (multiplex && isEndOfContentSlot(slot.id)) return multiplex;
+  const display = getEnvAdUnitId(slot);
+  if (display) return { adUnitId: display, format: "auto" };
+  if (inFeed && !slot.id.endsWith("-sidebar")) return inFeed;
+  return null;
+}
+
 /** The /ads.txt line that authorizes Google to sell ads for this publisher, or null for an invalid ID. */
 export function buildAdsTxt(clientId: string): string | null {
   const id = clientId.trim();

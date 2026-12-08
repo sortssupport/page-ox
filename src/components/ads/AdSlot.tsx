@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { getAdSlot } from "@/lib/ads/slots";
-import { getAdSenseClientId, getEnvAdUnitId } from "@/lib/ads/slots";
+import { getAdSenseClientId, getAdSlot, getEnvAdUnit, type EnvAdUnit } from "@/lib/ads/slots";
 import { cn } from "@/lib/utils";
 
 interface AdSlotProps {
@@ -20,8 +19,12 @@ function pushAdSense(): void {
   }
 }
 
-/** A responsive AdSense display unit. The AdSense script itself is loaded once by the root layout. */
-function AdSenseUnit({ clientId, adUnitId }: { clientId: string; adUnitId: string }) {
+/**
+ * One AdSense unit: a responsive display unit ("auto"), a Multiplex unit ("autorelaxed") or an
+ * In-feed unit ("fluid" + layout key).
+ * The AdSense script itself is loaded once by the root layout.
+ */
+function AdSenseUnit({ clientId, unit }: { clientId: string; unit: EnvAdUnit }) {
   const pushed = useRef(false);
   useEffect(() => {
     if (pushed.current) return;
@@ -33,9 +36,12 @@ function AdSenseUnit({ clientId, adUnitId }: { clientId: string; adUnitId: strin
       className="adsbygoogle block w-full"
       style={{ display: "block" }}
       data-ad-client={clientId}
-      data-ad-slot={adUnitId}
-      data-ad-format="auto"
-      data-full-width-responsive="true"
+      data-ad-slot={unit.adUnitId}
+      {...(unit.format === "fluid"
+        ? { "data-ad-format": "fluid", "data-ad-layout-key": unit.layoutKey }
+        : unit.format === "autorelaxed"
+          ? { "data-ad-format": "autorelaxed" }
+          : { "data-ad-format": "auto", "data-full-width-responsive": "true" })}
     />
   );
 }
@@ -50,11 +56,17 @@ export function AdSlot({ id, className }: AdSlotProps) {
   const slot = getAdSlot(id);
   if (!slot) return null;
   const clientId = getAdSenseClientId();
-  const adUnitId = getEnvAdUnitId(slot);
-  if (!clientId || !adUnitId) return null;
+  const unit = getEnvAdUnit(slot);
+  if (!clientId || !unit) return null;
   const { width, height } = slot.size;
-  const rectangular = height >= 250;
-  const reserve = height > 0 ? { minHeight: height, maxWidth: width > 0 ? width : undefined } : { minHeight: 100 };
+  // In-feed and Multiplex units size themselves; only display units reserve a fixed-size box.
+  const rectangular = unit.format === "auto" && height >= 250;
+  const reserve =
+    unit.format !== "auto"
+      ? { minHeight: undefined, maxWidth: undefined }
+      : height > 0
+        ? { minHeight: height, maxWidth: width > 0 ? width : undefined }
+        : { minHeight: 100 };
 
   return (
     <aside
@@ -64,7 +76,7 @@ export function AdSlot({ id, className }: AdSlotProps) {
       style={{ minHeight: reserve.minHeight, maxWidth: reserve.maxWidth }}
     >
       <p className="mb-1 self-start text-[10px] font-medium tracking-wider text-muted/70 uppercase">Advertisement</p>
-      <AdSenseUnit key={`${clientId}:${adUnitId}`} clientId={clientId} adUnitId={adUnitId} />
+      <AdSenseUnit key={`${clientId}:${unit.adUnitId}`} clientId={clientId} unit={unit} />
     </aside>
   );
 }

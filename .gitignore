@@ -51,4 +51,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+# Public build settings (AdSense IDs, site URL) - no secrets.
+!.env.production
 .vercel
