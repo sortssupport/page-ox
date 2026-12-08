@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Minimize2 } from "lucide-react";
 import { getToolBySlug } from "@/lib/tools";
 import {
+  COMPRESSION_PRESETS,
+  resolveCompressionPreset,
   type CompressionLevel,
   type CompressionMethod,
   type CompressResult,
@@ -33,9 +35,15 @@ const METHOD_LABELS: Record<CompressionMethod, string> = {
   rasterized: "Pages converted to images",
 };
 
+const DEFAULT_PRESET = COMPRESSION_PRESETS.recommended;
+
 export default function ToolClient() {
   const [files, setFiles] = useState<File[]>([]);
   const [level, setLevel] = useState<CompressionLevel>("recommended");
+  const [imageQualityPct, setImageQualityPct] = useState(Math.round(DEFAULT_PRESET.imageQuality * 100));
+  const [imageMaxDimension, setImageMaxDimension] = useState(DEFAULT_PRESET.imageMaxDimension);
+  const [rasterDpi, setRasterDpi] = useState(DEFAULT_PRESET.rasterDpi);
+  const [rasterQualityPct, setRasterQualityPct] = useState(Math.round(DEFAULT_PRESET.rasterQuality * 100));
   const [allowRasterize, setAllowRasterize] = useState(true);
   const [password, setPassword] = useState("");
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -78,12 +86,33 @@ export default function ToolClient() {
     if (proc.status === "error" || proc.status === "success") proc.reset();
   }
 
+  function applyPreset(next: CompressionLevel) {
+    setLevel(next);
+    if (next === "custom") return;
+    const preset = COMPRESSION_PRESETS[next];
+    setImageQualityPct(Math.round(preset.imageQuality * 100));
+    setImageMaxDimension(preset.imageMaxDimension);
+    setRasterDpi(preset.rasterDpi);
+    setRasterQualityPct(Math.round(preset.rasterQuality * 100));
+  }
+
+  function markCustom() {
+    if (level !== "custom") setLevel("custom");
+  }
+
   async function handleCompress() {
     if (!file) return;
+    const preset = resolveCompressionPreset("custom", {
+      imageQuality: imageQualityPct / 100,
+      imageMaxDimension,
+      rasterDpi,
+      rasterQuality: rasterQualityPct / 100,
+    });
     const output = await proc.run(async (signal) => {
       try {
         return await compressPdfResponsive(file, {
-          level,
+          level: level === "custom" ? "custom" : level,
+          preset,
           allowRasterize,
           password: password || undefined,
           signal,
@@ -129,15 +158,15 @@ export default function ToolClient() {
           intro="Shrink PDF files in your browser with honest results. We optimize structure, recompress embedded images, and only convert pages to images when that clearly helps — never claiming a smaller file unless the bytes actually drop."
           steps={[
             "Upload a PDF (up to 50 MB). You will see its size and page count.",
-            "Choose High, Recommended or Low compression. Recommended balances size and clarity.",
+            "Pick Low, Recommended, High, or Custom. Fine-tune image quality, max image size, page DPI and page quality with the sliders.",
             "Press Compress PDF. Heavy work runs in a Web Worker when available so the tab stays responsive.",
             "Compare original vs compressed sizes and the real percentage reduction, then download.",
           ]}
           tips={[
-            "Photo-heavy and scanned PDFs shrink the most. Text-only files are often already small.",
+            "Lower image quality and max size shrink photo-heavy PDFs the most.",
+            "Page DPI / page quality only matter when pages are converted to images.",
             "If reduction is 0%, the file could not be made smaller without hurting quality — we return your original.",
             "Turn off page-to-image conversion to keep text selectable; savings may be smaller.",
-            "Very large page counts skip full-page rasterization to protect browser memory.",
           ]}
           faqs={[
             {
@@ -186,14 +215,115 @@ export default function ToolClient() {
                 <ChoiceGroup
                   legend="Compression level"
                   value={level}
-                  onChange={setLevel}
+                  onChange={applyPreset}
                   disabled={busy}
+                  columnsClassName="sm:grid-cols-2 lg:grid-cols-4"
                   options={[
                     { value: "low", label: "Low", description: "Best quality, modest savings." },
                     { value: "recommended", label: "Recommended", description: "Balanced size and clarity." },
                     { value: "high", label: "High", description: "Smallest file, lower image quality." },
+                    { value: "custom", label: "Custom", description: "Tune quality, size and DPI yourself." },
                   ]}
                 />
+
+                <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+                  <div>
+                    <h2 className="text-sm font-bold text-navy">Adjust compression</h2>
+                    <p className="mt-1 text-xs text-muted">
+                      Move any slider to customize. Presets fill these values; editing switches to Custom.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="compress-image-quality" className="mb-1.5 flex justify-between text-sm font-semibold text-navy">
+                        <span>Image quality</span>
+                        <span className="tabular-nums text-blue">{imageQualityPct}%</span>
+                      </label>
+                      <input
+                        id="compress-image-quality"
+                        type="range"
+                        min={20}
+                        max={95}
+                        step={5}
+                        value={imageQualityPct}
+                        disabled={busy}
+                        onChange={(e) => {
+                          markCustom();
+                          setImageQualityPct(Number(e.target.value));
+                        }}
+                        className="h-11 w-full accent-blue"
+                      />
+                      <p className="text-xs text-muted">JPEG quality for embedded photos. Lower = smaller file.</p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="compress-image-max" className="mb-1.5 flex justify-between text-sm font-semibold text-navy">
+                        <span>Max image size</span>
+                        <span className="tabular-nums text-blue">{imageMaxDimension}px</span>
+                      </label>
+                      <input
+                        id="compress-image-max"
+                        type="range"
+                        min={400}
+                        max={4000}
+                        step={100}
+                        value={imageMaxDimension}
+                        disabled={busy}
+                        onChange={(e) => {
+                          markCustom();
+                          setImageMaxDimension(Number(e.target.value));
+                        }}
+                        className="h-11 w-full accent-blue"
+                      />
+                      <p className="text-xs text-muted">Downscale images larger than this on the longest side.</p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="compress-raster-dpi" className="mb-1.5 flex justify-between text-sm font-semibold text-navy">
+                        <span>Page DPI</span>
+                        <span className="tabular-nums text-blue">{rasterDpi}</span>
+                      </label>
+                      <input
+                        id="compress-raster-dpi"
+                        type="range"
+                        min={36}
+                        max={300}
+                        step={6}
+                        value={rasterDpi}
+                        disabled={busy || !allowRasterize}
+                        onChange={(e) => {
+                          markCustom();
+                          setRasterDpi(Number(e.target.value));
+                        }}
+                        className="h-11 w-full accent-blue"
+                      />
+                      <p className="text-xs text-muted">Used only when pages are converted to images.</p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="compress-raster-quality" className="mb-1.5 flex justify-between text-sm font-semibold text-navy">
+                        <span>Page quality</span>
+                        <span className="tabular-nums text-blue">{rasterQualityPct}%</span>
+                      </label>
+                      <input
+                        id="compress-raster-quality"
+                        type="range"
+                        min={20}
+                        max={95}
+                        step={5}
+                        value={rasterQualityPct}
+                        disabled={busy || !allowRasterize}
+                        onChange={(e) => {
+                          markCustom();
+                          setRasterQualityPct(Number(e.target.value));
+                        }}
+                        className="h-11 w-full accent-blue"
+                      />
+                      <p className="text-xs text-muted">JPEG quality for full-page image conversion.</p>
+                    </div>
+                  </div>
+                </div>
 
                 <label className="flex cursor-pointer items-start gap-3 text-sm text-navy-soft">
                   <input

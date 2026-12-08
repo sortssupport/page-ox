@@ -4,7 +4,17 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDropzone, type Accept } from "react-dropzone";
-import { ArrowRight, FileText, FolderOpen, UploadCloud, X } from "lucide-react";
+import {
+  ArrowRight,
+  FileArchive,
+  FileImage,
+  FileText,
+  FileType,
+  FolderOpen,
+  RefreshCw,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import { ALL_TOOLS, getPopularTools, getToolBySlug, type ToolDefinition } from "@/lib/tools";
 import { suggestToolsForFiles } from "@/lib/toolSearch";
 import { setTransferFiles } from "@/lib/transfer";
@@ -74,8 +84,30 @@ export function Hero() {
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
 
   return (
-    <section aria-labelledby="hero-heading" className="bg-grid-fade border-b border-border">
-      <div className="container-page py-12 sm:py-16 lg:py-20">
+    <section aria-labelledby="hero-heading" className="hero-atmosphere relative isolate overflow-hidden border-b border-border">
+      {/* Decorative floating tool images — desktop/tablet only */}
+      <div className="pointer-events-none absolute inset-0 z-[1] hidden md:block" aria-hidden="true">
+        <span className="hero-floater hero-floater-a left-[6%] top-[18%]">
+          <FileText className="size-7 text-red-500" />
+        </span>
+        <span className="hero-floater hero-floater-b left-[10%] top-[52%]">
+          <FileType className="size-7 text-blue" />
+        </span>
+        <span className="hero-floater hero-floater-c left-[4%] bottom-[16%]">
+          <FileImage className="size-7 text-sky-500" />
+        </span>
+        <span className="hero-floater hero-floater-d right-[7%] top-[20%]">
+          <RefreshCw className="size-7 text-violet-500" />
+        </span>
+        <span className="hero-floater hero-floater-e right-[11%] top-[48%]">
+          <FileArchive className="size-7 text-amber-500" />
+        </span>
+        <span className="hero-floater hero-floater-f right-[5%] bottom-[18%]">
+          <UploadCloud className="size-7 text-cyan-600" />
+        </span>
+      </div>
+
+      <div className="container-page relative z-10 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <h1
             id="hero-heading"

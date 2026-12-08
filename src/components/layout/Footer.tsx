@@ -106,7 +106,16 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-6 text-sm text-muted sm:flex-row">
           <p>
-            &copy; <CopyrightYear /> {siteConfig.name}. All rights reserved.
+            &copy; <CopyrightYear />{" "}
+            <a
+              href={siteConfig.companyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-navy-soft hover:text-blue"
+            >
+              {siteConfig.companyName}
+            </a>
+            . All rights reserved.
           </p>
           <p>
             Questions?{" "}

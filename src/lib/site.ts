@@ -5,7 +5,9 @@ export const siteConfig = {
   description:
     "Free online PDF tools that run in your browser. Merge, split, compress, rotate, convert and edit PDF files privately - your files never leave your device.",
   tagline: "Every PDF tool you need, right in your browser.",
-  contactEmail: "support@pagexo.com",
+  contactEmail: "sortsupport@gmail.com",
+  companyName: "Sorts Tool Stack",
+  companyUrl: "https://sortstoolstack.in/",
   keywords: [
     "pdf tools",
     "free pdf tools",

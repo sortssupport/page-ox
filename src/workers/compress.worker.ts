@@ -4,7 +4,12 @@
  * Dedicated worker for PDF compression so the UI thread stays responsive.
  * Uses the same compressPdf implementation (OffscreenCanvas + pdf.js + pdf-lib).
  */
-import { compressPdf, type CompressionLevel, type CompressResult } from "@/lib/pdf/compress";
+import {
+  compressPdf,
+  type CompressionLevel,
+  type CompressionPreset,
+  type CompressResult,
+} from "@/lib/pdf/compress";
 import { getErrorMessage, isPdfLoadError } from "@/lib/pdf/loadPdf";
 import { isAbortError } from "@/lib/utils";
 
@@ -15,6 +20,7 @@ export type CompressWorkerRequest =
       bytes: ArrayBuffer;
       level: CompressionLevel;
       allowRasterize: boolean;
+      preset?: Partial<CompressionPreset>;
       password?: string;
       maxSizeMB?: number;
     }
@@ -43,6 +49,7 @@ async function handleCompress(msg: Extract<CompressWorkerRequest, { type: "compr
   try {
     const result = await compressPdf(new Uint8Array(msg.bytes), {
       level: msg.level,
+      preset: msg.preset,
       allowRasterize: msg.allowRasterize,
       password: msg.password,
       maxSizeMB: msg.maxSizeMB,

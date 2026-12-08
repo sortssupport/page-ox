@@ -18,8 +18,8 @@ import { bytesToBlob, throwIfAborted, yieldToMain } from "@/lib/utils";
 /* Types & presets                                                            */
 /* -------------------------------------------------------------------------- */
 
-/** How strongly to compress: "low" keeps the most quality, "high" gives the smallest file. */
-export type CompressionLevel = "low" | "recommended" | "high";
+/** How strongly to compress: presets, or "custom" with explicit slider values. */
+export type CompressionLevel = "low" | "recommended" | "high" | "custom";
 
 export type CompressionMethod =
   /** Nothing helped - the original file is returned untouched. */
@@ -42,15 +42,43 @@ export interface CompressionPreset {
   imageQuality: number;
 }
 
-export const COMPRESSION_PRESETS: Readonly<Record<CompressionLevel, CompressionPreset>> = {
+export const COMPRESSION_PRESETS: Readonly<Record<Exclude<CompressionLevel, "custom">, CompressionPreset>> = {
   low: { rasterDpi: 150, rasterQuality: 0.8, imageMaxDimension: 2400, imageQuality: 0.8 },
   recommended: { rasterDpi: 110, rasterQuality: 0.65, imageMaxDimension: 1600, imageQuality: 0.65 },
   high: { rasterDpi: 72, rasterQuality: 0.5, imageMaxDimension: 1000, imageQuality: 0.5 },
 };
 
+/** Clamp user-facing custom settings into a safe preset. */
+export function resolveCompressionPreset(
+  level: CompressionLevel = "recommended",
+  custom?: Partial<CompressionPreset>,
+): CompressionPreset {
+  const base = level === "custom" ? COMPRESSION_PRESETS.recommended : COMPRESSION_PRESETS[level];
+  if (level !== "custom" && !custom) return base;
+
+  const rasterDpi = clampInt(custom?.rasterDpi ?? base.rasterDpi, 36, 300);
+  const imageMaxDimension = clampInt(custom?.imageMaxDimension ?? base.imageMaxDimension, 400, 4000);
+  const rasterQuality = clampQuality(custom?.rasterQuality ?? base.rasterQuality);
+  const imageQuality = clampQuality(custom?.imageQuality ?? base.imageQuality);
+  return { rasterDpi, rasterQuality, imageMaxDimension, imageQuality };
+}
+
+function clampInt(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function clampQuality(value: number): number {
+  if (!Number.isFinite(value)) return 0.65;
+  const fraction = value > 1 ? value / 100 : value;
+  return Math.min(0.95, Math.max(0.2, Math.round(fraction * 100) / 100));
+}
+
 export interface CompressPdfOptions extends BasePdfOptions {
-  /** Default "recommended". */
+  /** Default "recommended". Use "custom" with `preset` for slider control. */
   level?: CompressionLevel;
+  /** Overrides applied on top of the selected level (required fields for "custom"). */
+  preset?: Partial<CompressionPreset>;
   /** Password for encrypted PDFs (these can only be compressed by rasterizing). */
   password?: string;
   /**
@@ -90,7 +118,7 @@ export interface CompressResult {
  */
 export async function compressPdf(input: PdfInput, options: CompressPdfOptions = {}): Promise<CompressResult> {
   const { level = "recommended", password, allowRasterize = true, onProgress, signal, maxSizeMB } = options;
-  const preset = COMPRESSION_PRESETS[level];
+  const preset = resolveCompressionPreset(level, options.preset);
   const original = await readPdfBytes(input, { maxSizeMB });
   const originalSize = original.byteLength;
 
@@ -157,7 +185,8 @@ export async function compressPdf(input: PdfInput, options: CompressPdfOptions =
   const textPreservingReduction = 1 - best.bytes.byteLength / originalSize;
   const mustRasterize = !doc;
   // Cap rasterization for very large documents to avoid OOM on low-memory devices.
-  const MAX_RASTER_PAGES = level === "high" ? 80 : level === "recommended" ? 120 : 160;
+  const MAX_RASTER_PAGES =
+    level === "high" ? 80 : level === "low" ? 160 : level === "custom" ? 100 : 120;
   const canRasterizeSafely = pageCount <= MAX_RASTER_PAGES;
   if (allowRasterize && canRasterizeSafely && (mustRasterize || textPreservingReduction < 0.3)) {
     throwIfAborted(signal);

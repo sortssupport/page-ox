@@ -46,7 +46,7 @@ export async function compressPdfResponsive(
   input: PdfInput,
   options: CompressPdfOptions = {},
 ): Promise<CompressResult> {
-  const { onProgress, signal, level = "recommended", allowRasterize = true, password, maxSizeMB } = options;
+  const { onProgress, signal, level = "recommended", allowRasterize = true, password, maxSizeMB, preset } = options;
 
   const worker = getWorker();
   if (!worker) {
@@ -89,7 +89,7 @@ export async function compressPdfResponsive(
       if (msg.type === "error") {
         cleanup();
         if (!msg.code) {
-          compressPdf(bytes, { ...options, level, allowRasterize, password, maxSizeMB })
+          compressPdf(bytes, { ...options, level, allowRasterize, password, maxSizeMB, preset })
             .then(resolve)
             .catch(reject);
           return;
@@ -119,6 +119,7 @@ export async function compressPdfResponsive(
       bytes: transfer,
       level: level as CompressionLevel,
       allowRasterize,
+      preset,
       password,
       maxSizeMB,
     };

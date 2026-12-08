@@ -174,6 +174,96 @@ h3 {
     36px 36px;
 }
 
+/* Hero: soft brand wash + bottom wave (no tiled photo) */
+.hero-atmosphere {
+  background-color: #f7faff;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgb(29 111 235 / 0.14), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 0% 100%, rgb(99 102 241 / 0.12), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 100% 100%, rgb(14 165 233 / 0.12), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, #f3f7ff 55%, #eef4ff 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.hero-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: min(28vw, 220px);
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath fill='%236366f1' fill-opacity='0.18' d='M0 140c120 40 240-20 360-10s240 60 360 40 240-70 360-60 240 50 360 40v70H0z'/%3E%3Cpath fill='%231d6feb' fill-opacity='0.16' d='M0 160c140 30 260-30 400-20s280 70 400 50 260-80 380-70 220 40 260 30v70H0z'/%3E%3Cpath fill='%230ea5e9' fill-opacity='0.14' d='M0 180c160 20 300-40 460-30s300 60 440 45 280-55 380-50 160 30 160 25v50H0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: 100% 100%;
+  animation: hero-wave-shift 12s ease-in-out infinite alternate;
+}
+
+.hero-floater {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1.15rem;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid rgb(226 232 240 / 0.9);
+  box-shadow:
+    0 10px 30px rgb(15 23 42 / 0.08),
+    0 2px 8px rgb(29 111 235 / 0.08);
+  backdrop-filter: blur(8px);
+  animation: hero-float 6.5s ease-in-out infinite;
+}
+
+.hero-floater-a {
+  animation-delay: 0s;
+  animation-duration: 7s;
+}
+.hero-floater-b {
+  animation-delay: -1.4s;
+  animation-duration: 8s;
+}
+.hero-floater-c {
+  animation-delay: -2.8s;
+  animation-duration: 6.2s;
+}
+.hero-floater-d {
+  animation-delay: -0.7s;
+  animation-duration: 7.4s;
+}
+.hero-floater-e {
+  animation-delay: -2.1s;
+  animation-duration: 8.5s;
+}
+.hero-floater-f {
+  animation-delay: -3.5s;
+  animation-duration: 6.8s;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+}
+
+@keyframes hero-wave-shift {
+  0% {
+    transform: translateX(0);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(-2%);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
