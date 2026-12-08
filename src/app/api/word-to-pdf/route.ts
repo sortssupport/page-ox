@@ -1,13 +1,59 @@
 import { NextResponse } from "next/server";
 import JSZip from "jszip";
-import { convertDocxToPdf, DOCX_MAX_BYTES, getDocxEngineStatus, isPdfBytes } from "@/lib/server/docxConvert";
+import {
+  convertDocxToPdf,
+  DOCX_MAX_BYTES,
+  DocxConversionError,
+  getDocxEngineStatus,
+  isPdfBytes,
+} from "@/lib/server/docxConvert";
+import { ConcurrencyLimiter, getClientIp, RateLimiter } from "@/lib/server/rateLimit";
 
 export const maxDuration = 120;
 
 const MAX_FILES = 10;
+/** Upper bound for the whole multipart body (all files together). */
+const MAX_BODY_BYTES = 50 * 1024 * 1024;
 
-function jsonError(message: string, status: number, extra?: Record<string, unknown>) {
-  return NextResponse.json({ error: message, ...extra }, { status });
+function envInt(name: string, fallback: number): number {
+  const value = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** Per-IP request allowance (per server instance). */
+const requests = new RateLimiter(envInt("WORD_TO_PDF_RATE_LIMIT", 20), 10 * 60 * 1000);
+/** LibreOffice is heavy: only a few conversions run at once, a few more may wait. */
+const conversions = new ConcurrencyLimiter(envInt("WORD_TO_PDF_CONCURRENCY", 2), envInt("WORD_TO_PDF_QUEUE", 8));
+
+function jsonError(message: string, status: number, headers?: HeadersInit) {
+  return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
+
+class BodyTooLargeError extends Error {}
+
+/** Read the request body, refusing to buffer more than `limit` bytes. */
+async function readBodyLimited(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer>> {
+  if (!request.body) return new Uint8Array(new ArrayBuffer(0));
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      throw new BodyTooLargeError();
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(new ArrayBuffer(total));
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
 }
 
 /**
@@ -15,15 +61,28 @@ function jsonError(message: string, status: number, extra?: Record<string, unkno
  * Single file → application/pdf. Multiple files → ZIP of PDFs.
  */
 export async function POST(request: Request) {
-  const status = await getDocxEngineStatus();
-  if (!status.available) {
-    return jsonError(status.detail, 503, { engine: null, available: false });
+  const ip = getClientIp(request);
+  if (requests.hit(ip)) {
+    return jsonError("Too many conversions from your network. Please wait a few minutes and try again.", 429, {
+      "Retry-After": String(requests.retryAfterSeconds(ip)),
+    });
+  }
+
+  const tooLarge = `Uploads are limited to ${Math.round(MAX_BODY_BYTES / (1024 * 1024))} MB in total.`;
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return jsonError(tooLarge, 413);
+
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
+    return jsonError("Upload .docx files as multipart form data.", 415);
   }
 
   let form: FormData;
   try {
-    form = await request.formData();
-  } catch {
+    const body = await readBodyLimited(request, MAX_BODY_BYTES);
+    form = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) return jsonError(tooLarge, 413);
     return jsonError("Could not read the upload. Try again with a smaller .docx file.", 400);
   }
 
@@ -33,22 +92,37 @@ export async function POST(request: Request) {
 
   if (uploaded.length === 0) return jsonError("Upload at least one .docx file.", 400);
   if (uploaded.length > MAX_FILES) return jsonError(`You can convert up to ${MAX_FILES} files at once.`, 400);
+  for (const file of uploaded) {
+    if (file.size === 0) return jsonError(`"${file.name}" is empty.`, 400);
+    if (file.size > DOCX_MAX_BYTES) {
+      return jsonError(`"${file.name}" exceeds the ${Math.round(DOCX_MAX_BYTES / (1024 * 1024))} MB limit.`, 413);
+    }
+  }
+
+  const status = await getDocxEngineStatus();
+  if (!status.available) {
+    console.error(`[word-to-pdf] ${status.detail}`);
+    return jsonError("Word to PDF conversion is temporarily unavailable. Please try again later.", 503);
+  }
 
   try {
-    const results: { filename: string; pdf: Buffer; engine: string }[] = [];
+    const outcome = await conversions.run(async () => {
+      const results: { filename: string; pdf: Buffer; engine: string }[] = [];
+      for (const file of uploaded) {
+        const bytes = Buffer.from(await file.arrayBuffer());
+        const converted = await convertDocxToPdf(bytes, file.name, status);
+        if (!isPdfBytes(converted.pdf)) {
+          throw new DocxConversionError(`Conversion of "${file.name}" did not produce a valid PDF.`, 502);
+        }
+        results.push({ filename: converted.filename, pdf: converted.pdf, engine: converted.engine });
+      }
+      return results;
+    });
 
-    for (const file of uploaded) {
-      if (file.size === 0) return jsonError(`"${file.name}" is empty.`, 400);
-      if (file.size > DOCX_MAX_BYTES) {
-        return jsonError(`"${file.name}" exceeds the ${Math.round(DOCX_MAX_BYTES / (1024 * 1024))} MB limit.`, 400);
-      }
-      const bytes = Buffer.from(await file.arrayBuffer());
-      const converted = await convertDocxToPdf(bytes, file.name);
-      if (!isPdfBytes(converted.pdf)) {
-        return jsonError(`Conversion of "${file.name}" did not produce a valid PDF.`, 500);
-      }
-      results.push({ filename: converted.filename, pdf: converted.pdf, engine: converted.engine });
+    if (!outcome) {
+      return jsonError("The converter is busy right now. Please try again in a minute.", 503, { "Retry-After": "30" });
     }
+    const results = outcome.value;
 
     if (results.length === 1) {
       const [one] = results;
@@ -85,17 +159,8 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Conversion failed.";
-    const lower = message.toLowerCase();
-    const statusCode =
-      lower.includes("not a valid") ||
-      lower.includes("unsupported") ||
-      lower.includes("legacy .doc") ||
-      lower.includes("empty")
-        ? 400
-        : lower.includes("not configured") || lower.includes("not installed") || lower.includes("not reachable")
-          ? 503
-          : 500;
-    return jsonError(message, statusCode);
+    if (error instanceof DocxConversionError) return jsonError(error.message, error.status);
+    console.error("[word-to-pdf] Unexpected conversion error:", error);
+    return jsonError("Conversion failed. Please try again.", 500);
   }
 }

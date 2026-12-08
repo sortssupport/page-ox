@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -10,7 +11,7 @@ const title = "PDF to Word Online - Convert PDF to Editable DOCX";
 const description =
   "Convert PDF to Word (.docx) online. Extract text, detect headings and paragraphs, pull images when possible, and download a real DOCX. Scanned PDFs need OCR — free in your browser.";
 
-export const metadata: Metadata = toolMetadata(tool, {
+const baseMetadata: Metadata = toolMetadata(tool, {
   title,
   description,
   keywords: [
@@ -36,6 +37,11 @@ export const metadata: Metadata = toolMetadata(tool, {
   },
 });
 
-export default function Page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return toolPageMetadata(tool, baseMetadata);
+}
+
+export default async function Page() {
+  await assertToolEnabled(tool);
   return <ToolClient />;
 }

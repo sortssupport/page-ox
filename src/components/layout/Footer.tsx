@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { siteConfig } from "@/lib/site";
-import { ALL_TOOLS, getToolsByCategory } from "@/lib/tools";
+import { useEnabledTools } from "@/lib/enabledTools";
+import { ALL_TOOLS, type ToolCategory } from "@/lib/tools";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { CopyrightYear } from "./CopyrightYear";
 import { Logo } from "./Header";
@@ -22,6 +25,9 @@ const LEGAL_LINKS = [
 const linkClass = "text-sm text-muted transition-colors duration-200 hover:text-blue";
 
 export function Footer() {
+  const enabled = useEnabledTools();
+  const byOriginalOrder = ALL_TOOLS.filter((t) => enabled.some((e) => e.id === t.id));
+  const getToolsByCategory = (category: ToolCategory) => byOriginalOrder.filter((t) => t.category === category);
   const manage = getToolsByCategory("manage").slice(0, 5);
   const convert = getToolsByCategory("convert").slice(0, 6);
   const more = [
@@ -33,7 +39,7 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="container-page pt-8">
-        <AdSlot id="footer-top" />
+        <AdSlot id="site-footer-top" />
       </div>
 
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -43,7 +49,7 @@ export function Footer() {
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-white p-3 text-sm leading-relaxed text-navy-soft">
             <Lock className="mt-0.5 size-4 shrink-0 text-blue" aria-hidden="true" />
             <span>
-              Your files are processed in your browser. They are never uploaded to our servers.
+              Your files are processed in your browser and never uploaded, except Word to PDF, which converts on our server and deletes the file afterward.
             </span>
           </p>
         </div>
@@ -73,7 +79,7 @@ export function Footer() {
             ))}
             <li>
               <Link href="/tools" className="text-sm font-semibold text-blue hover:underline">
-                All {ALL_TOOLS.length} tools
+                All {enabled.length} tools
               </Link>
             </li>
           </ul>
@@ -125,7 +131,7 @@ export function Footer() {
           </p>
         </div>
         <div className="container-page pb-6">
-          <AdSlot id="footer-bottom" />
+          <AdSlot id="site-footer-bottom" />
         </div>
       </div>
     </footer>

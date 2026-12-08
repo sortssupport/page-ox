@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
 import { Clock, Mail, MessageCircleQuestion } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -21,6 +22,7 @@ export default function ContactPage() {
       intro="Questions, bug reports or ideas for a new tool? Write to us and we will do our best to help."
       breadcrumbs={[{ label: "Contact" }]}
       width="wide"
+      adPage="contact"
     >
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <Card padding="lg">
@@ -63,9 +65,10 @@ export default function ContactPage() {
             <CardTitle className="mt-3">Reporting a problem?</CardTitle>
             <CardDescription className="mt-1">
               Tell us which tool you used, your browser and what went wrong. Please do not attach confidential
-              documents - your files stay on your device and we cannot see them.
+              documents - files you process in the browser stay on your device and we cannot see them.
             </CardDescription>
           </Card>
+          <AdSlot id="contact-middle" />
         </aside>
       </div>
     </PageShell>

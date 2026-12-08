@@ -6,8 +6,8 @@
  *                         panel works out of the box. THE FALLBACK IS FOR LOCAL DEV ONLY: in
  *                         production (NODE_ENV === "production") a missing ADMIN_PASSWORD makes
  *                         every login fail. Always set a strong ADMIN_PASSWORD when deploying.
- *   ADMIN_SESSION_SECRET  Optional separate secret used to sign session tokens. Defaults to a key
- *                         derived from ADMIN_PASSWORD (changing the password logs everyone out).
+ *   ADMIN_SESSION_SECRET  Secret used to sign session tokens. REQUIRED in production (login is refused
+ *                         without it). In development it falls back to a key derived from the password.
  *
  * HOW IT WORKS
  *   Login: verifyAdminPassword(input) -> createAdminToken() -> set cookie ADMIN_COOKIE_NAME with
@@ -46,8 +46,33 @@ export function isUsingDefaultAdminPassword(): boolean {
 function getSigningSecret(): string | null {
   const explicit = process.env.ADMIN_SESSION_SECRET;
   if (explicit) return explicit;
+  if (process.env.NODE_ENV === "production") return null;
   const password = getConfiguredPassword();
   return password ? `pagexo-admin:${password}` : null;
+}
+
+/** Why admin login cannot work on this server, or null when it is configured. */
+export function getAdminAuthConfigError(): string | null {
+  if (!getConfiguredPassword()) return "Admin login is not configured on this server. Set ADMIN_PASSWORD.";
+  if (!getSigningSecret()) return "Admin login is not configured on this server. Set ADMIN_SESSION_SECRET.";
+  return null;
+}
+
+/**
+ * CSRF defence for state-changing admin requests (on top of the SameSite=Strict cookie): the browser's
+ * Origin (or, failing that, Referer) must match the host the request was sent to.
+ */
+export function isSameOriginRequest(request: Request): boolean {
+  const source = request.headers.get("origin") ?? request.headers.get("referer");
+  if (!source) return false;
+  let sourceHost: string;
+  try {
+    sourceHost = new URL(source).host;
+  } catch {
+    return false;
+  }
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
+  return !!host && sourceHost === host;
 }
 
 /* ---------------------------------- crypto --------------------------------- */
@@ -76,13 +101,13 @@ function safeEqual(a: string, b: string): boolean {
 /** Check a submitted password against ADMIN_PASSWORD (constant-time). */
 export async function verifyAdminPassword(input: unknown): Promise<boolean> {
   const expected = getConfiguredPassword();
-  if (!expected) {
-    console.error("[admin] ADMIN_PASSWORD is not set; admin login is disabled in production.");
+  if (!expected || !getSigningSecret()) {
+    console.error("[admin] ADMIN_PASSWORD / ADMIN_SESSION_SECRET is not set; admin login is disabled.");
     return false;
   }
   if (typeof input !== "string" || input.length === 0 || input.length > 512) return false;
   // Compare HMACs of both values so the comparison time never depends on the password length.
-  const secret = getSigningSecret() ?? "unset";
+  const secret = getSigningSecret() as string;
   const [a, b] = await Promise.all([hmac(input, secret), hmac(expected, secret)]);
   return safeEqual(a, b);
 }
@@ -90,7 +115,7 @@ export async function verifyAdminPassword(input: unknown): Promise<boolean> {
 /** Create a signed session token valid for ADMIN_SESSION_SECONDS. */
 export async function createAdminToken(now = Date.now()): Promise<string> {
   const secret = getSigningSecret();
-  if (!secret) throw new Error("Admin authentication is not configured (set ADMIN_PASSWORD).");
+  if (!secret) throw new Error("Admin authentication is not configured (set ADMIN_PASSWORD and ADMIN_SESSION_SECRET).");
   const expires = now + ADMIN_SESSION_SECONDS * 1000;
   const payload = `admin.${expires}`;
   return `${expires}.${await hmac(payload, secret)}`;

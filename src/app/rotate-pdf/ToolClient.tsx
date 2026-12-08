@@ -66,10 +66,8 @@ export default function ToolClient() {
   const pageCount = thumbs.total ?? originalRotations.length;
 
   useEffect(() => {
-    if (!file) {
-      setOriginalRotations([]);
-      return;
-    }
+    // Rotations are cleared wherever the file changes (updateFiles / reset).
+    if (!file) return;
     let cancelled = false;
     void getPageRotations(file)
       .then((rots) => {

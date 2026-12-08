@@ -57,10 +57,8 @@ export default function ToolClient() {
   const reduced = !!result && result.percentReduced > 0 && result.compressedSize < result.originalSize;
 
   useEffect(() => {
-    if (!file) {
-      setPageCount(null);
-      return;
-    }
+    // updateFiles() clears pageCount whenever the file changes.
+    if (!file) return;
     let cancelled = false;
     void getPdfPageCount(file, { password: password || undefined })
       .then((count) => {

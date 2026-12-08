@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -10,7 +11,7 @@ const title = "Add Watermark to PDF Online - Text or Image Stamp";
 const description =
   "Add a text or image watermark to PDF pages. Control font, color, opacity, rotation and position (including diagonal), preview with pdf-lib, then download — free in your browser.";
 
-export const metadata: Metadata = toolMetadata(tool, {
+const baseMetadata: Metadata = toolMetadata(tool, {
   title,
   description,
   keywords: [
@@ -36,6 +37,11 @@ export const metadata: Metadata = toolMetadata(tool, {
   },
 });
 
-export default function Page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return toolPageMetadata(tool, baseMetadata);
+}
+
+export default async function Page() {
+  await assertToolEnabled(tool);
   return <ToolClient />;
 }

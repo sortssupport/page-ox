@@ -209,18 +209,8 @@ export function MergeDocumentList({ files, onChange, disabled, onMetaChange }: M
     });
   }
 
-  useEffect(() => {
-    const keys = new Set(files.map(mergeFileKey));
-    setMetaMap((prev) => {
-      const next: Record<string, MergeDocMeta> = {};
-      for (const [k, v] of Object.entries(prev)) {
-        if (keys.has(k)) next[k] = v;
-      }
-      onMetaChange?.(next);
-      return next;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files]);
+  // Entries for removed files are kept (they are tiny, and reused if the same file is added again);
+  // consumers always look meta up by the current files (see sumPageCounts and friends).
 
   function move(from: number, to: number) {
     if (from === to || to < 0 || to >= files.length) return;

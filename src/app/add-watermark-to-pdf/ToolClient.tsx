@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Droplets, Eye } from "lucide-react";
 import { getToolBySlug, type ToolAccept } from "@/lib/tools";
 import {
@@ -14,6 +14,7 @@ import { downloadBlob, formatBytes, getBaseName } from "@/lib/utils";
 import { usePageSelection } from "@/hooks/usePageSelection";
 import { useToolProcess } from "@/hooks/useToolProcess";
 import { Alert } from "@/components/ui/Alert";
+import { BlobImage } from "@/components/ui/BlobImage";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -69,7 +70,6 @@ export default function ToolClient() {
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<PdfResult | null>(null);
   const selection = usePageSelection();
   const proc = useToolProcess();
@@ -118,19 +118,17 @@ export default function ToolClient() {
     } as const;
   }, [position, opacity, rotation, color, fontSize, font, bold, italic]);
 
-  useEffect(() => {
-    if (!imageFile) {
-      setImagePreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(imageFile);
-    setImagePreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [imageFile]);
-
-  useEffect(() => {
+  // Any change to the inputs makes the stamped preview stale: drop it while rendering
+  // (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const previewInputs: readonly unknown[] = [
+    files, markType, text, font, bold, italic, fontSize, color, imageFiles, imageScale, opacity, position, rotation,
+    pageMode, selection.selected,
+  ];
+  const [previewInputsSeen, setPreviewInputsSeen] = useState(previewInputs);
+  if (previewInputs.some((value, index) => !Object.is(value, previewInputsSeen[index]))) {
+    setPreviewInputsSeen(previewInputs);
     setPreviewBlob(null);
-  }, [files, markType, text, font, bold, italic, fontSize, color, imageFiles, imageScale, opacity, position, rotation, pageMode, selection.selected]);
+  }
 
   function updateFiles(next: File[]) {
     setFiles(next);
@@ -490,10 +488,9 @@ export default function ToolClient() {
                           {text || " "}
                         </span>
                       ) : (
-                        imagePreviewUrl && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={imagePreviewUrl}
+                        imageFile && (
+                          <BlobImage
+                            blob={imageFile}
                             alt=""
                             className="absolute max-h-[55%] max-w-[55%] object-contain"
                             style={{

@@ -2,6 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
+import { SiteBanners } from "@/components/layout/SiteBanners";
+import { SiteConfigProvider } from "@/components/providers/SiteConfigProvider";
+import { toPublicSiteConfig } from "@/lib/admin/config";
+import { getSiteConfig } from "@/lib/server/siteConfig";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -17,51 +22,55 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 
-const defaultTitle = `${siteConfig.name} - Free Online PDF Tools`;
+/** Site-wide metadata, driven by the SEO settings in the admin panel. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteConfig();
+  const defaultTitle = seo.defaultTitle || `${siteConfig.name} - Free Online PDF Tools`;
+  const titleTemplate = seo.titleTemplate.includes("%s") ? seo.titleTemplate : `%s | ${siteConfig.name}`;
+  const description = seo.defaultDescription || siteConfig.description;
+  const ogImage = seo.ogImage || siteConfig.logo.markDark;
+  const twitterHandle = seo.twitterHandle || siteConfig.twitterHandle;
+  const googleVerification = seo.googleVerification || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: defaultTitle,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  keywords: [...siteConfig.keywords],
-  authors: [{ name: siteConfig.name, url: siteConfig.url }],
-  creator: siteConfig.name,
-  publisher: siteConfig.name,
-  alternates: { canonical: "/" },
-  formatDetection: { email: false, address: false, telephone: false },
-  icons: {
-    icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: siteConfig.logo.icon192, sizes: "192x192", type: "image/png" },
-    ],
-    apple: [{ url: siteConfig.logo.appleTouch, sizes: "180x180", type: "image/png" }],
-  },
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    locale: siteConfig.locale,
-    url: "/",
-    title: defaultTitle,
-    description: siteConfig.description,
-    images: [{ url: siteConfig.logo.markDark, width: 1024, height: 768, alt: siteConfig.name }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: siteConfig.twitterHandle,
-    creator: siteConfig.twitterHandle,
-    title: defaultTitle,
-    description: siteConfig.description,
-    images: [siteConfig.logo.markDark],
-  },
-  robots: { index: true, follow: true },
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-    : undefined,
-};
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: { default: defaultTitle, template: titleTemplate },
+    description,
+    applicationName: siteConfig.name,
+    keywords: seo.defaultKeywords.length > 0 ? seo.defaultKeywords : [...siteConfig.keywords],
+    authors: [{ name: siteConfig.name, url: siteConfig.url }],
+    creator: siteConfig.name,
+    publisher: siteConfig.name,
+    alternates: { canonical: "/" },
+    formatDetection: { email: false, address: false, telephone: false },
+    icons: {
+      icon: [
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: siteConfig.logo.icon192, sizes: "192x192", type: "image/png" },
+      ],
+      apple: [{ url: siteConfig.logo.appleTouch, sizes: "180x180", type: "image/png" }],
+    },
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      url: "/",
+      title: defaultTitle,
+      description,
+      images: [{ url: ogImage, alt: siteConfig.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: twitterHandle,
+      creator: twitterHandle,
+      title: defaultTitle,
+      description,
+      images: [ogImage],
+    },
+    robots: seo.robotsIndex ? { index: true, follow: true } : { index: false, follow: false },
+    verification: googleVerification ? { google: googleVerification } : undefined,
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -70,7 +79,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const config = await getSiteConfig();
   return (
     <html lang="en" className={`${jakarta.variable} ${bricolage.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-white text-navy antialiased">
@@ -80,11 +90,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <Header />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <SiteConfigProvider value={toPublicSiteConfig(config)}>
+          <SiteBanners maintenance={config.maintenance} announcement={config.homepage.announcement} />
+          <Header />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </SiteConfigProvider>
+        <AdSenseScript clientId={config.ads.adsenseClientId || process.env.NEXT_PUBLIC_ADSENSE_CLIENT || ""} />
       </body>
     </html>
   );

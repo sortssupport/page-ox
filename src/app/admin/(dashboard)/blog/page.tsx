@@ -62,13 +62,13 @@ export default function AdminBlogPage() {
     setError(null);
   }
 
-  function save() {
+  async function save() {
     if (!editor) return;
     if (editor.title.trim().length < 3) return setError("Give the post a title (at least 3 characters).");
     if (!editor.excerpt.trim()) return setError("Add a short excerpt for search results and previews.");
     if (!editor.content.trim()) return setError("The post content cannot be empty.");
 
-    const ok = run(() => {
+    const ok = await run(() =>
       upsertBlogPost({
         id: editor.id,
         slug: editor.slug.trim() || undefined,
@@ -82,19 +82,19 @@ export default function AdminBlogPage() {
           .filter(Boolean),
         coverImage: editor.coverImage.trim() || undefined,
         published: editor.published,
-      });
-    });
+      }),
+    );
     if (ok) setEditor(null);
   }
 
-  function remove(post: BlogPost) {
+  async function remove(post: BlogPost) {
     if (!window.confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
-    run(() => deleteBlogPost(post.id));
-    if (editor?.id === post.id) setEditor(null);
+    const ok = await run(() => deleteBlogPost(post.id));
+    if (ok && editor?.id === post.id) setEditor(null);
   }
 
   function togglePublished(post: BlogPost, published: boolean) {
-    run(() =>
+    void run(() =>
       upsertBlogPost({
         id: post.id,
         slug: post.slug,

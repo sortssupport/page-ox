@@ -39,7 +39,7 @@ export default function ToolClient() {
 
   useEffect(() => {
     let cancelled = false;
-    setEngineLoading(true);
+    // engineLoading starts as true; this effect runs once on mount.
     fetchWordToPdfStatus()
       .then((status) => {
         if (!cancelled) setEngine(status);

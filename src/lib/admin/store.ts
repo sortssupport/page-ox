@@ -1,100 +1,70 @@
-import { AD_SLOTS } from "@/lib/ads/slots";
-import { ALL_TOOLS, type ToolDefinition, type ToolId } from "@/lib/tools";
+import { BLOG_POSTS } from "@/lib/blog/posts";
+import { applyBlogUpsert, normalizeAdminConfig, type BlogPostInput } from "./config";
 import { createDefaultAdminConfig, DEFAULT_ADMIN_CONFIG } from "./defaults";
 import type { AdminConfig, BlogPost } from "./types";
 
 /**
- * Browser-side admin configuration, persisted to localStorage.
+ * Admin-panel client for the site-wide configuration stored on the server (`/api/admin/config`).
  *
  * Designed for React's `useSyncExternalStore`:
  *
  *   const config = useSyncExternalStore(subscribeAdminConfig, getAdminConfig, getServerAdminConfig);
  *
- * `getAdminConfig` returns a referentially-stable object until the config actually changes.
- * On the server (no localStorage) the defaults are returned.
- *
- * NOTE: localStorage is per-browser. Changes made in the admin panel only affect the browser that
- * made them; for site-wide settings, export the JSON (`exportAdminConfig`) and persist it
- * server-side (database / file) from a route handler.
+ * Call `loadAdminConfig()` once (AdminShell does) and wait for `getAdminConfigState().status === "ready"`
+ * before rendering editors, so nobody edits (and saves) the defaults by mistake.
  */
 
-export const ADMIN_STORAGE_KEY = "pagexo:admin-config:v1";
+export * from "./config";
 
-let cache: AdminConfig | null = null;
-let cachedRaw: string | null | undefined;
+export type AdminConfigState =
+  | { status: "loading"; config: AdminConfig }
+  | { status: "ready"; config: AdminConfig }
+  | { status: "error"; config: AdminConfig; error: string };
+
+const LOADING_STATE: AdminConfigState = { status: "loading", config: DEFAULT_ADMIN_CONFIG };
+
+let state: AdminConfigState = LOADING_STATE;
+let inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
-let storageListenerAttached = false;
 
-/* -------------------------------------------------------------------------- */
-/* Merge / sanitize                                                           */
-/* -------------------------------------------------------------------------- */
-
-type Json = Record<string, unknown>;
-const isPlainObject = (value: unknown): value is Json =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Recursively overlay `stored` on `defaults`; arrays and primitives from `stored` win. */
-function deepMerge<T>(defaults: T, stored: unknown): T {
-  if (isPlainObject(defaults)) {
-    if (!isPlainObject(stored)) return defaults;
-    const out: Json = { ...defaults };
-    for (const key of Object.keys(stored)) {
-      out[key] = key in defaults ? deepMerge((defaults as Json)[key], stored[key]) : stored[key];
-    }
-    return out as T;
-  }
-  if (Array.isArray(defaults)) return (Array.isArray(stored) ? stored : defaults) as T;
-  return (stored === undefined || stored === null || typeof stored !== typeof defaults ? defaults : stored) as T;
-}
-
-/** Merge a possibly-partial / outdated stored config with the current defaults. */
-export function normalizeAdminConfig(stored: unknown): AdminConfig {
-  const merged = deepMerge(createDefaultAdminConfig(), stored);
-  // Drop settings for tools / slots that no longer exist, keep all known ones.
-  const toolIds = new Set<string>(ALL_TOOLS.map((t) => t.id));
-  for (const key of Object.keys(merged.tools)) if (!toolIds.has(key)) delete (merged.tools as Json)[key];
-  const slotIds = new Set(AD_SLOTS.map((s) => s.id));
-  for (const key of Object.keys(merged.ads.slots)) if (!slotIds.has(key)) delete merged.ads.slots[key];
-  return merged;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Read / write                                                               */
-/* -------------------------------------------------------------------------- */
-
-function hasStorage(): boolean {
-  try {
-    return typeof window !== "undefined" && !!window.localStorage;
-  } catch {
-    return false; // blocked storage (private mode / cookies disabled)
-  }
-}
-
-function emit(): void {
+function setState(next: AdminConfigState): void {
+  state = next;
   for (const listener of Array.from(listeners)) listener();
+}
+
+async function readError(response: Response, fallback: string): Promise<string> {
+  if (response.status === 401) return "Your session has expired. Sign in again.";
+  try {
+    const body = (await response.json()) as { error?: unknown };
+    if (typeof body.error === "string" && body.error) return body.error;
+  } catch {
+    /* not JSON */
+  }
+  return fallback;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Subscription                                                               */
+/* -------------------------------------------------------------------------- */
+
+export function subscribeAdminConfig(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getAdminConfigState(): AdminConfigState {
+  return state;
+}
+
+export function getServerAdminConfigState(): AdminConfigState {
+  return LOADING_STATE;
 }
 
 /** Stable snapshot of the current config. Safe to call during render. */
 export function getAdminConfig(): AdminConfig {
-  if (!hasStorage()) return cache ?? DEFAULT_ADMIN_CONFIG;
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(ADMIN_STORAGE_KEY);
-  } catch {
-    return cache ?? DEFAULT_ADMIN_CONFIG;
-  }
-  if (cache && raw === cachedRaw) return cache;
-  cachedRaw = raw;
-  if (!raw) {
-    cache = DEFAULT_ADMIN_CONFIG;
-  } else {
-    try {
-      cache = normalizeAdminConfig(JSON.parse(raw));
-    } catch {
-      cache = DEFAULT_ADMIN_CONFIG; // corrupted JSON -> fall back to defaults
-    }
-  }
-  return cache;
+  return state.config;
 }
 
 /** Server snapshot for useSyncExternalStore. */
@@ -102,67 +72,85 @@ export function getServerAdminConfig(): AdminConfig {
   return DEFAULT_ADMIN_CONFIG;
 }
 
-export function subscribeAdminConfig(listener: () => void): () => void {
-  listeners.add(listener);
-  if (typeof window !== "undefined" && !storageListenerAttached) {
-    storageListenerAttached = true;
-    window.addEventListener("storage", (event) => {
-      if (event.key === ADMIN_STORAGE_KEY || event.key === null) emit();
-    });
-  }
-  return () => {
-    listeners.delete(listener);
-  };
+/* -------------------------------------------------------------------------- */
+/* Load / save                                                                */
+/* -------------------------------------------------------------------------- */
+
+/** Fetch the config from the server. Concurrent calls share one request. */
+export function loadAdminConfig(force = false): Promise<void> {
+  if (!force && (inflight || state.status === "ready")) return inflight ?? Promise.resolve();
+  inflight = (async () => {
+    try {
+      const response = await fetch("/api/admin/config", { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) throw new Error(await readError(response, "Could not load settings from the server."));
+      const body = (await response.json()) as { config: unknown };
+      setState({ status: "ready", config: normalizeAdminConfig(body.config) });
+    } catch (error) {
+      setState({
+        status: "error",
+        config: state.config,
+        error: error instanceof Error ? error.message : "Could not load settings from the server.",
+      });
+    } finally {
+      inflight = null;
+    }
+  })();
+  return inflight;
 }
 
-/** Persist a full config. Throws if storage is unavailable or full. */
-export function saveAdminConfig(config: AdminConfig): AdminConfig {
+/** Persist a full config on the server. Throws a readable error on failure. */
+export async function saveAdminConfig(config: AdminConfig): Promise<AdminConfig> {
   const normalized = normalizeAdminConfig(config);
-  if (!hasStorage()) {
-    cache = normalized;
-    emit();
-    throw new Error("Browser storage is unavailable, so settings cannot be saved.");
-  }
+  let response: Response;
   try {
-    window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(normalized));
+    response = await fetch("/api/admin/config", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(normalized),
+    });
   } catch (error) {
-    throw new Error("Could not save settings - browser storage is full or blocked.", { cause: error });
+    throw new Error("Could not reach the server. Check your connection and try again.", { cause: error });
   }
-  cache = null; // force re-read so the snapshot matches what was stored
-  emit();
-  return getAdminConfig();
+  if (!response.ok) throw new Error(await readError(response, "Could not save settings."));
+  const body = (await response.json()) as { config: unknown };
+  const saved = normalizeAdminConfig(body.config);
+  setState({ status: "ready", config: saved });
+  return saved;
 }
+
+/** Serializes read-modify-write updates so quick successive edits never overwrite each other. */
+let updateQueue: Promise<unknown> = Promise.resolve();
 
 /**
  * Update the config with an updater that either mutates the draft or returns a new config.
- *   updateAdminConfig((draft) => { draft.tools["merge-pdf"].enabled = false; });
+ *   await updateAdminConfig((draft) => { draft.tools["merge-pdf"].enabled = false; });
  */
-export function updateAdminConfig(updater: (draft: AdminConfig) => AdminConfig | void): AdminConfig {
-  const draft = structuredClone(getAdminConfig());
-  const result = updater(draft);
-  return saveAdminConfig(result ?? draft);
+export function updateAdminConfig(updater: (draft: AdminConfig) => AdminConfig | void): Promise<AdminConfig> {
+  const task = updateQueue.then(() => {
+    if (state.status !== "ready") throw new Error("Settings have not finished loading yet.");
+    const draft = structuredClone(state.config);
+    const result = updater(draft);
+    return saveAdminConfig(result ?? draft);
+  });
+  updateQueue = task.catch(() => undefined);
+  return task;
 }
 
-export function resetAdminConfig(): AdminConfig {
-  if (hasStorage()) {
-    try {
-      window.localStorage.removeItem(ADMIN_STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-  }
-  cache = null;
-  cachedRaw = undefined;
-  emit();
-  return getAdminConfig();
+export function resetAdminConfig(): Promise<AdminConfig> {
+  return updateAdminConfig(() => createDefaultAdminConfig());
 }
 
 export function exportAdminConfig(config: AdminConfig = getAdminConfig()): string {
   return JSON.stringify(config, null, 2);
 }
 
-/** Import a JSON string produced by exportAdminConfig. Throws a readable error for invalid input. */
-export function importAdminConfig(json: string): AdminConfig {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Parse a JSON string produced by exportAdminConfig. Throws a readable error for invalid input. */
+export function parseAdminConfigExport(json: string): AdminConfig {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
@@ -172,78 +160,58 @@ export function importAdminConfig(json: string): AdminConfig {
   if (!isPlainObject(parsed) || !("tools" in parsed || "ads" in parsed || "seo" in parsed || "homepage" in parsed)) {
     throw new Error("That file does not look like a Page Xo settings export.");
   }
-  return saveAdminConfig(normalizeAdminConfig(parsed));
+  return normalizeAdminConfig(parsed);
+}
+
+/** Import a JSON string produced by exportAdminConfig and save it on the server. */
+export function importAdminConfig(json: string): Promise<AdminConfig> {
+  const parsed = parseAdminConfigExport(json);
+  return updateAdminConfig(() => parsed);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Selectors & mutation helpers                                               */
+/* Legacy browser-only settings                                               */
 /* -------------------------------------------------------------------------- */
 
-export function isToolEnabled(config: AdminConfig, id: ToolId): boolean {
-  return config.tools[id]?.enabled ?? true;
+/** Key used by older versions, which kept settings in this browser only. */
+export const LEGACY_ADMIN_STORAGE_KEY = "pagexo:admin-config:v1";
+
+/** Settings saved by an older version in this browser's localStorage, if any. */
+export function readLegacyBrowserConfig(): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem(LEGACY_ADMIN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
-/** Tools that are enabled, sorted by the admin-defined order, with popular overrides applied. */
-export function getConfiguredTools(config: AdminConfig = getAdminConfig()): ToolDefinition[] {
-  return ALL_TOOLS.filter((tool) => isToolEnabled(config, tool.id))
-    .map((tool) => ({ ...tool, popular: config.tools[tool.id]?.popular ?? tool.popular }))
-    .sort((a, b) => (config.tools[a.id]?.order ?? 0) - (config.tools[b.id]?.order ?? 0));
+export function clearLegacyBrowserConfig(): void {
+  try {
+    window.localStorage.removeItem(LEGACY_ADMIN_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
-export function isAdSlotActive(config: AdminConfig, slotId: string): boolean {
-  return config.ads.enabled && !!config.ads.slots[slotId]?.enabled;
-}
+/* -------------------------------------------------------------------------- */
+/* Blog helpers                                                               */
+/* -------------------------------------------------------------------------- */
 
-export function getPublishedPosts(config: AdminConfig = getAdminConfig()): BlogPost[] {
-  return config.blog.posts
-    .filter((p) => p.published)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
-export function slugifyTitle(title: string): string {
-  return (
-    title
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80) || "post"
-  );
-}
+const BUILT_IN_SLUGS = BLOG_POSTS.map((p) => p.slug);
 
 /** Create or update a blog post (matched by id). Ensures the slug is unique. */
-export function upsertBlogPost(
-  input: Omit<BlogPost, "id" | "createdAt" | "updatedAt" | "slug"> & Partial<Pick<BlogPost, "id" | "slug">>,
-): BlogPost {
+export async function upsertBlogPost(input: BlogPostInput): Promise<BlogPost> {
   let saved!: BlogPost;
-  updateAdminConfig((draft) => {
-    const now = new Date().toISOString();
-    const existing = input.id ? draft.blog.posts.find((p) => p.id === input.id) : undefined;
-    const baseSlug = slugifyTitle(input.slug || input.title);
-    let slug = baseSlug;
-    let n = 2;
-    while (draft.blog.posts.some((p) => p.slug === slug && p.id !== existing?.id)) slug = `${baseSlug}-${n++}`;
-
-    if (existing) {
-      Object.assign(existing, input, { slug, updatedAt: now });
-      saved = existing;
-    } else {
-      saved = {
-        ...input,
-        id: input.id ?? (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `post-${Date.now()}`),
-        slug,
-        createdAt: now,
-        updatedAt: now,
-      };
-      draft.blog.posts.unshift(saved);
-    }
+  const newId =
+    typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `post-${Date.now()}`;
+  const config = await updateAdminConfig((draft) => {
+    saved = applyBlogUpsert(draft, input, { now: new Date().toISOString(), newId, reservedSlugs: BUILT_IN_SLUGS });
   });
-  return saved;
+  return config.blog.posts.find((p) => p.id === saved.id) ?? saved;
 }
 
-export function deleteBlogPost(id: string): void {
-  updateAdminConfig((draft) => {
+export async function deleteBlogPost(id: string): Promise<void> {
+  await updateAdminConfig((draft) => {
     draft.blog.posts = draft.blog.posts.filter((p) => p.id !== id);
   });
 }

@@ -3,7 +3,7 @@ export const siteConfig = {
   brand: "PAGE XO",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://pagexo.com",
   description:
-    "Free online PDF tools that run in your browser. Merge, split, compress, rotate, convert and edit PDF files privately - your files never leave your device.",
+    "Free online PDF tools that run in your browser. Merge, split, compress, rotate, convert and edit PDF files privately, without uploading them.",
   tagline: "Every PDF tool you need, right in your browser.",
   contactEmail: "sortsupport@gmail.com",
   companyName: "Sorts Tool Stack",

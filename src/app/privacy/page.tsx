@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
 import { Alert } from "@/components/ui/Alert";
 import { PageShell, Prose } from "@/components/layout/PageShell";
@@ -18,6 +19,7 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       intro="Last updated: December 8, 2026"
       breadcrumbs={[{ label: "Privacy Policy" }]}
+      adPage="privacy"
     >
       <Alert variant="success" title="The short version" className="mb-8">
         Most PDF and image tools run entirely in your browser. Word to PDF uses a temporary server-side LibreOffice
@@ -85,6 +87,8 @@ export default function PrivacyPage() {
           and does not include your files.
         </p>
 
+        <AdSlot id="privacy-middle" className="my-10" />
+
         <h2>4. How we use information</h2>
         <ul>
           <li>To operate, secure and improve the website and its tools</li>
@@ -101,8 +105,9 @@ export default function PrivacyPage() {
 
         <h2>6. Data security</h2>
         <p>
-          The site is served over an encrypted HTTPS connection. Because your files stay on your device, they are never
-          exposed to transfer or storage risks on our side. No online service can guarantee absolute security, so keep
+          The site is served over an encrypted HTTPS connection. Files you process with browser-based tools stay on your
+          device, so they are never exposed to transfer or storage risks on our side. Word to PDF uploads are sent over
+          HTTPS, kept only in a temporary folder while they are converted, and deleted afterward. No online service can guarantee absolute security, so keep
           your browser and device up to date.
         </p>
 

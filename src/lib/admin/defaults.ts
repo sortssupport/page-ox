@@ -13,54 +13,40 @@ function buildToolDefaults(): Record<ToolId, ToolAdminSettings> {
   return result;
 }
 
-/** Fresh default configuration. A new object is returned every call so callers may mutate it. */
+/**
+ * Fresh default configuration. A new object is returned every call so callers may mutate it.
+ * The homepage copy matches the built-in site so an untouched config changes nothing.
+ */
 export function createDefaultAdminConfig(): AdminConfig {
-  const now = new Date().toISOString();
   return {
     version: ADMIN_CONFIG_VERSION,
     tools: buildToolDefaults(),
     ads: {
       enabled: false,
       adsenseClientId: "",
-      slots: Object.fromEntries(AD_SLOTS.map((slot) => [slot.id, { enabled: slot.enabled, code: "" }])),
+      defaultAdUnitId: "",
+      slots: Object.fromEntries(AD_SLOTS.map((slot) => [slot.id, { enabled: slot.enabled, adUnitId: "", code: "" }])),
     },
     seo: {
       titleTemplate: `%s | ${siteConfig.name}`,
       defaultTitle: `${siteConfig.name} - Free Online PDF Tools`,
       defaultDescription: siteConfig.description,
       defaultKeywords: [...siteConfig.keywords],
-      ogImage: "/og-image.png",
+      ogImage: siteConfig.logo.markDark,
       twitterHandle: siteConfig.twitterHandle,
       tools: {},
       googleVerification: "",
       robotsIndex: true,
     },
     homepage: {
-      heroTitle: "Every PDF tool you need, right in your browser",
-      heroSubtitle:
-        "Merge, split, compress, convert and edit PDFs for free. Your files are processed on your device and never uploaded.",
-      ctaLabel: "Explore all tools",
+      heroTitle: "All Your PDF Tools in One Place",
+      heroSubtitle: "Merge, split, compress, convert and edit PDF files online. Fast, simple and secure.",
+      ctaLabel: "View all tools",
       showPopularTools: true,
-      featuredTools: ["compress-pdf", "merge-pdf", "pdf-to-jpg", "word-to-pdf"],
+      featuredTools: [],
       announcement: { enabled: false, text: "", href: "" },
     },
-    blog: {
-      posts: [
-        {
-          id: "welcome-to-pagexo",
-          slug: "welcome-to-pagexo",
-          title: "Welcome to Page Xo",
-          excerpt: "Private, fast PDF tools that run entirely in your browser.",
-          content:
-            "Page Xo gives you a full set of PDF tools - merge, split, compress, convert and more - without uploading your files anywhere. Everything happens locally in your browser.",
-          author: "Page Xo Team",
-          tags: ["announcement"],
-          published: true,
-          createdAt: now,
-          updatedAt: now,
-        },
-      ],
-    },
+    blog: { posts: [] },
     maintenance: { enabled: false, message: "We're doing some quick maintenance. Please check back soon." },
   };
 }

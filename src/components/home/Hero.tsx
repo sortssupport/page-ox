@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ALL_TOOLS, getPopularTools, getToolBySlug, type ToolDefinition } from "@/lib/tools";
+import { useEnabledToolIds } from "@/lib/enabledTools";
 import { suggestToolsForFiles } from "@/lib/toolSearch";
 import { setTransferFiles } from "@/lib/transfer";
 import { cn, formatBytes } from "@/lib/utils";
@@ -43,13 +44,25 @@ function shortcutTools(): ToolDefinition[] {
   return [...first, ...rest].slice(0, 7);
 }
 
-export function Hero() {
+interface HeroProps {
+  title?: string;
+  subtitle?: string;
+}
+
+export function Hero({
+  title = "All Your PDF Tools in One Place",
+  subtitle = "Merge, split, compress, convert and edit PDF files online. Fast, simple and secure.",
+}: HeroProps) {
+  const enabledToolIds = useEnabledToolIds();
   const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const suggestions = useMemo(() => suggestToolsForFiles(files).slice(0, 8), [files]);
-  const shortcuts = useMemo(() => shortcutTools(), []);
+  const suggestions = useMemo(
+    () => suggestToolsForFiles(files).filter((t) => enabledToolIds.has(t.id)).slice(0, 8),
+    [files, enabledToolIds],
+  );
+  const shortcuts = useMemo(() => shortcutTools().filter((t) => enabledToolIds.has(t.id)), [enabledToolIds]);
 
   const { getRootProps, getInputProps, isDragActive, isDragReject, open } = useDropzone({
     accept: HERO_ACCEPT,
@@ -113,10 +126,10 @@ export function Hero() {
             id="hero-heading"
             className="text-4xl font-extrabold tracking-tight text-navy animate-slide-up sm:text-5xl lg:text-6xl"
           >
-            All Your PDF Tools in One Place
+            {title}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted animate-slide-up animate-delay-1">
-            Merge, split, compress, convert and edit PDF files online. Fast, simple and secure.
+            {subtitle}
           </p>
         </div>
 

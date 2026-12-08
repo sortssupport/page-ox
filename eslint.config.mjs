@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored pdf.js runtime copied from node_modules by scripts/copy-pdfjs-assets.mjs.
+    "public/**",
+    // Output of the scripts/test-*.mjs integration tests.
+    ".tmp-*/**",
   ]),
 ]);
 

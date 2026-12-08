@@ -18,7 +18,7 @@ export default function AdminToolsPage() {
   const enabledCount = ALL_TOOLS.filter((t) => config.tools[t.id]?.enabled ?? true).length;
 
   function setTool(id: ToolId, patch: { enabled?: boolean; popular?: boolean }) {
-    run(() =>
+    void run(() =>
       updateAdminConfig((draft) => {
         draft.tools[id] = { ...draft.tools[id], ...patch };
       }),
@@ -26,7 +26,7 @@ export default function AdminToolsPage() {
   }
 
   function setAll(enabled: boolean) {
-    run(() =>
+    void run(() =>
       updateAdminConfig((draft) => {
         for (const tool of ALL_TOOLS) draft.tools[tool.id] = { ...draft.tools[tool.id], enabled };
       }),

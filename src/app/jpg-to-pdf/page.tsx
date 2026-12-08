@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -10,7 +11,7 @@ const title = "JPG to PDF Online - Convert Images to PDF";
 const description =
   "Convert JPG, PNG and other images to PDF online. Reorder pages, choose A4, A3, Letter or custom size, set margins and Fit or Fill — free and private in your browser.";
 
-export const metadata: Metadata = toolMetadata(tool, {
+const baseMetadata: Metadata = toolMetadata(tool, {
   title,
   description,
   keywords: [
@@ -37,6 +38,11 @@ export const metadata: Metadata = toolMetadata(tool, {
   },
 });
 
-export default function Page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return toolPageMetadata(tool, baseMetadata);
+}
+
+export default async function Page() {
+  await assertToolEnabled(tool);
   return <ToolClient />;
 }

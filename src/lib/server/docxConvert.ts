@@ -15,6 +15,20 @@ export interface ConvertDocxResult {
 
 const MAX_DOCX_BYTES = 40 * 1024 * 1024;
 
+/** An error whose message is safe to show to users, with the HTTP status to answer with. */
+export class DocxConversionError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "DocxConversionError";
+    this.status = status;
+  }
+}
+
+const UNAVAILABLE_MESSAGE = "Word to PDF conversion is temporarily unavailable. Please try again later.";
+const CONVERT_FAILED_MESSAGE =
+  "This document could not be converted. It may be corrupted, password-protected or use unsupported features.";
+
 /** True when bytes look like a ZIP-based Office Open XML (.docx) package. */
 export function isDocxBytes(bytes: Uint8Array): boolean {
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
@@ -134,6 +148,19 @@ export async function getDocxEngineStatus(): Promise<DocxEngineStatus> {
   };
 }
 
+/**
+ * Engine status that is safe to show to visitors: whether conversion works, never how it is
+ * configured. The full detail is logged on the server.
+ */
+export async function getPublicDocxEngineStatus(): Promise<DocxEngineStatus> {
+  const status = await getDocxEngineStatus();
+  if (!status.available) {
+    console.warn(`[word-to-pdf] ${status.detail}`);
+    return { available: false, engine: null, detail: "Word to PDF conversion is temporarily unavailable." };
+  }
+  return { available: true, engine: status.engine, detail: "The LibreOffice conversion engine is online." };
+}
+
 function runCommand(command: string, args: string[], timeoutMs: number): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -168,7 +195,7 @@ function runCommand(command: string, args: string[], timeoutMs: number): Promise
 
 async function convertWithLibreOffice(bytes: Buffer, originalName: string): Promise<ConvertDocxResult> {
   const binary = await resolveLibreOfficeBinary();
-  if (!binary) throw new Error("LibreOffice is not installed on this server.");
+  if (!binary) throw new DocxConversionError(UNAVAILABLE_MESSAGE, 503);
 
   const dir = await mkdtemp(join(tmpdir(), "pagexo-docx-"));
   const inputName = ensureDocxName(originalName);
@@ -179,7 +206,6 @@ async function convertWithLibreOffice(bytes: Buffer, originalName: string): Prom
     await writeFile(inputPath, bytes);
     // Isolated user profile avoids lock conflicts when multiple conversions run.
     const args = [
-      `--accept=socket,host=127.0.0.1,port=0;urp;`,
       "-env:UserInstallation=" + pathToFileUrl(profileDir),
       "--headless",
       "--norestore",
@@ -193,7 +219,12 @@ async function convertWithLibreOffice(bytes: Buffer, originalName: string): Prom
       inputPath,
     ];
 
-    await runCommand(binary, args, 120_000);
+    try {
+      await runCommand(binary, args, 120_000);
+    } catch (error) {
+      console.error("[word-to-pdf] LibreOffice failed:", error);
+      throw new DocxConversionError(CONVERT_FAILED_MESSAGE, 422);
+    }
 
     const pdfName = `${sanitizeBaseName(originalName)}.pdf`;
     const pdfPath = join(dir, pdfName);
@@ -205,13 +236,14 @@ async function convertWithLibreOffice(bytes: Buffer, originalName: string): Prom
       const { readdir } = await import("node:fs/promises");
       const files = (await readdir(dir)).filter((f) => f.toLowerCase().endsWith(".pdf"));
       if (files.length === 0) {
-        throw new Error("LibreOffice finished without producing a PDF. The document may be corrupted or password-protected.");
+        throw new DocxConversionError(CONVERT_FAILED_MESSAGE, 422);
       }
       pdf = await readFile(join(dir, files[0]));
     }
 
     if (!isPdfBytes(pdf)) {
-      throw new Error("LibreOffice produced an invalid PDF.");
+      console.error("[word-to-pdf] LibreOffice produced output without a PDF header.");
+      throw new DocxConversionError(CONVERT_FAILED_MESSAGE, 502);
     }
 
     return { pdf, engine: "libreoffice", filename: pdfName };
@@ -230,7 +262,7 @@ function pathToFileUrl(path: string): string {
 
 async function convertWithGotenberg(bytes: Buffer, originalName: string): Promise<ConvertDocxResult> {
   const base = getGotenbergUrl();
-  if (!base) throw new Error("GOTENBERG_URL is not configured.");
+  if (!base) throw new DocxConversionError(UNAVAILABLE_MESSAGE, 503);
 
   const form = new FormData();
   const filename = ensureDocxName(originalName);
@@ -242,48 +274,69 @@ async function convertWithGotenberg(bytes: Buffer, originalName: string): Promis
     filename,
   );
 
-  const response = await fetch(`${base}/forms/libreoffice/convert`, {
-    method: "POST",
-    body: form,
-    signal: AbortSignal.timeout(120_000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${base}/forms/libreoffice/convert`, {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch (error) {
+    console.error("[word-to-pdf] Could not reach Gotenberg:", error);
+    throw new DocxConversionError(UNAVAILABLE_MESSAGE, 503);
+  }
 
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    throw new Error(
-      `Gotenberg conversion failed (HTTP ${response.status})${text ? `: ${text.slice(0, 240)}` : ""}.`,
-    );
+    // Log the engine's details for the operator; users get a generic message.
+    console.error(`[word-to-pdf] Gotenberg returned HTTP ${response.status}: ${text.slice(0, 500)}`);
+    throw new DocxConversionError(CONVERT_FAILED_MESSAGE, 422);
   }
 
   const pdf = Buffer.from(await response.arrayBuffer());
-  if (!isPdfBytes(pdf)) throw new Error("Gotenberg returned an invalid PDF.");
+  if (!isPdfBytes(pdf)) {
+    console.error("[word-to-pdf] Gotenberg returned output without a PDF header.");
+    throw new DocxConversionError(CONVERT_FAILED_MESSAGE, 502);
+  }
   return { pdf, engine: "gotenberg", filename: `${sanitizeBaseName(originalName)}.pdf` };
 }
 
 /**
  * Convert a DOCX buffer to PDF using Gotenberg (preferred when configured) or local LibreOffice.
  * This is a real Writer → PDF export — not HTML/text extraction.
+ * Pass an engine status the caller already obtained to skip a second health check.
  */
-export async function convertDocxToPdf(bytes: Buffer, originalName: string): Promise<ConvertDocxResult> {
-  if (bytes.byteLength === 0) throw new Error("The uploaded file is empty.");
+export async function convertDocxToPdf(
+  bytes: Buffer,
+  originalName: string,
+  knownStatus?: DocxEngineStatus,
+): Promise<ConvertDocxResult> {
+  if (bytes.byteLength === 0) throw new DocxConversionError("The uploaded file is empty.", 400);
   if (bytes.byteLength > MAX_DOCX_BYTES) {
-    throw new Error(`Each DOCX must be ${Math.round(MAX_DOCX_BYTES / (1024 * 1024))} MB or smaller.`);
+    throw new DocxConversionError(`Each DOCX must be ${Math.round(MAX_DOCX_BYTES / (1024 * 1024))} MB or smaller.`, 413);
   }
 
   const ext = extname(originalName).toLowerCase();
   if (ext === ".doc") {
-    throw new Error("Legacy .doc files are not supported. Open the file in Word and save it as .docx.");
+    throw new DocxConversionError(
+      "Legacy .doc files are not supported. Open the file in Word and save it as .docx.",
+      400,
+    );
   }
   if (ext && ext !== ".docx") {
-    throw new Error(`Unsupported file type "${ext}". Upload a .docx file.`);
+    throw new DocxConversionError("Unsupported file type. Upload a .docx file.", 400);
   }
   if (!isDocxBytes(bytes)) {
-    throw new Error("This file is not a valid .docx package (missing ZIP/OOXML header). It may be corrupted.");
+    throw new DocxConversionError(
+      "This file is not a valid .docx package (missing ZIP/OOXML header). It may be corrupted.",
+      400,
+    );
   }
 
-  const status = await getDocxEngineStatus();
+  const status = knownStatus ?? (await getDocxEngineStatus());
   if (!status.available || !status.engine) {
-    throw new Error(status.detail);
+    console.error(`[word-to-pdf] ${status.detail}`);
+    throw new DocxConversionError(UNAVAILABLE_MESSAGE, 503);
   }
 
   if (status.engine === "gotenberg") return convertWithGotenberg(bytes, originalName);

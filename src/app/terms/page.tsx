@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
 import { PageShell, Prose } from "@/components/layout/PageShell";
 import { siteConfig } from "@/lib/site";
@@ -18,6 +19,7 @@ export default function TermsPage() {
       title="Terms of Service"
       intro="Last updated: December 8, 2026"
       breadcrumbs={[{ label: "Terms of Service" }]}
+      adPage="terms"
     >
       <Prose>
         <p>
@@ -36,7 +38,8 @@ export default function TermsPage() {
         <ul>
           <li>You keep full ownership of any files you process. We claim no rights over them.</li>
           <li>
-            Files are processed locally in your browser and are not uploaded to our servers. See our{" "}
+            Files are processed locally in your browser and are not uploaded to our servers, except for Word to PDF,
+            which converts your .docx on our server and deletes it afterward. See our{" "}
             <Link href="/privacy">Privacy Policy</Link>.
           </li>
           <li>
@@ -67,6 +70,8 @@ export default function TermsPage() {
           subject to their own terms and privacy practices. We are not responsible for the content of third-party ads or
           the websites they lead to.
         </p>
+
+        <AdSlot id="terms-middle" className="my-10" />
 
         <h2>6. Intellectual property</h2>
         <p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
 import { Alert } from "@/components/ui/Alert";
 import { PageShell, Prose } from "@/components/layout/PageShell";
@@ -18,6 +19,7 @@ export default function DisclaimerPage() {
       title="Disclaimer"
       intro="Last updated: December 8, 2026"
       breadcrumbs={[{ label: "Disclaimer" }]}
+      adPage="disclaimer"
     >
       <Alert variant="warning" title="Always review your output" className="mb-8">
         Check every converted or edited document before you rely on it, and keep a copy of your original files.
@@ -63,6 +65,8 @@ export default function DisclaimerPage() {
           advice. For documents with legal or official importance, verify the results yourself or consult a qualified
           professional.
         </p>
+
+        <AdSlot id="disclaimer-middle" className="my-10" />
 
         <h2>Data and backups</h2>
         <p>

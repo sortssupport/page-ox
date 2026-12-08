@@ -39,7 +39,7 @@ export default function AdminHomepagePage() {
     });
   }
 
-  function save() {
+  async function save() {
     if (!draft) return;
     if (!draft.heroTitle.trim()) return setError("The hero title cannot be empty.");
     if (draft.announcement.enabled && !draft.announcement.text.trim()) {
@@ -49,7 +49,7 @@ export default function AdminHomepagePage() {
     if (href && !/^(\/|https?:\/\/)/.test(href)) {
       return setError("The announcement link must start with / or https://");
     }
-    const saved = run(() =>
+    const saved = await run(() =>
       updateAdminConfig((c) => {
         c.homepage = { ...draft, announcement: { ...draft.announcement, href } };
       }),
@@ -61,10 +61,6 @@ export default function AdminHomepagePage() {
     <>
       <AdminPageHeader title="Homepage" description="Hero copy, featured tools and the announcement bar." />
       <LocalStorageNotice />
-      <Alert variant="info" className="mb-6">
-        These values are saved in the admin configuration. The public homepage only reflects them where its components
-        read from the admin store.
-      </Alert>
       {error && (
         <Alert variant="error" className="mb-6" onDismiss={() => setError(null)}>
           {error}
@@ -94,7 +90,7 @@ export default function AdminHomepagePage() {
               }
             />
             <Input
-              label="Call-to-action label"
+              label="“View all tools” link label"
               value={home.ctaLabel}
               onChange={(e) =>
                 edit((d) => {
@@ -109,7 +105,7 @@ export default function AdminHomepagePage() {
           <label className="flex items-center justify-between gap-4">
             <span>
               <span className="block font-semibold text-navy">Show popular tools section</span>
-              <span className="block text-sm text-muted">Displays tools marked as popular below the hero.</span>
+              <span className="block text-sm text-muted">Shows the featured tools below the hero, or the tools marked as popular when none are featured.</span>
             </span>
             <Toggle
               checked={home.showPopularTools}
@@ -125,7 +121,7 @@ export default function AdminHomepagePage() {
 
         <Panel
           title="Featured tools"
-          description={`Highlight up to ${MAX_FEATURED} tools. Selected: ${home.featuredTools.length}.`}
+          description={`Shown in the popular tools section, in the order selected. Up to ${MAX_FEATURED}. Selected: ${home.featuredTools.length}.`}
         >
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {ALL_TOOLS.map((tool) => {
@@ -147,7 +143,7 @@ export default function AdminHomepagePage() {
           </ul>
         </Panel>
 
-        <Panel title="Announcement bar" description="A short notice shown to visitors, e.g. a new tool launch.">
+        <Panel title="Announcement bar" description="A short notice shown at the top of every public page, e.g. a new tool launch.">
           <div className="space-y-5">
             <label className="flex items-center justify-between gap-4">
               <span className="font-semibold text-navy">Show announcement</span>

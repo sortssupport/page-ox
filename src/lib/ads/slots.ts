@@ -1,4 +1,17 @@
-export type AdPlacement = "header" | "footer" | "sidebar" | "homepage" | "tool" | "mobile" | "desktop";
+import { ALL_TOOLS } from "@/lib/tools";
+
+/**
+ * Every ad placement on the site, generated per page: 3-4 placements on each public page.
+ *
+ * When AdSense is connected (Admin → Ads: client ID + default ad unit, ads switched on) every enabled
+ * placement renders a responsive AdSense unit. Each placement can be switched off, or given its own
+ * ad unit ID / custom code in the admin panel.
+ *
+ * Placement rules (AdSense policy): never inside or directly against the upload / download controls,
+ * always labelled "Advertisement", and no ads on error pages or the admin area.
+ */
+
+export type AdPageGroup = "home" | "tool" | "listing" | "content" | "site";
 
 export interface AdSize {
   width: number;
@@ -8,85 +21,123 @@ export interface AdSize {
 }
 
 export interface AdSlotConfig {
+  /** Unique id, e.g. "merge-pdf-sidebar". */
   id: string;
+  /** Page this placement belongs to, e.g. "merge-pdf" (or "site" for site-wide slots). */
+  page: string;
+  pageName: string;
+  group: AdPageGroup;
+  /** Human name of the position on the page, e.g. "Sidebar". */
   name: string;
-  placement: AdPlacement;
   size: AdSize;
-  /** Disabled by default - turn on from the admin panel once ad code is configured. */
+  /** Default on/off; page placements are on so connecting AdSense fills the whole site. */
   enabled: boolean;
   description?: string;
 }
 
 const S = {
-  leaderboard: { width: 728, height: 90, label: "Leaderboard 728x90" },
-  banner: { width: 468, height: 60, label: "Banner 468x60" },
-  billboard: { width: 970, height: 250, label: "Billboard 970x250" },
-  mediumRectangle: { width: 300, height: 250, label: "Medium Rectangle 300x250" },
-  largeRectangle: { width: 336, height: 280, label: "Large Rectangle 336x280" },
-  halfPage: { width: 300, height: 600, label: "Half Page 300x600" },
-  skyscraper: { width: 160, height: 600, label: "Wide Skyscraper 160x600" },
-  mobileBanner: { width: 320, height: 50, label: "Mobile Banner 320x50" },
-  mobileLarge: { width: 320, height: 100, label: "Large Mobile Banner 320x100" },
   responsive: { width: 0, height: 0, label: "Responsive" },
+  leaderboard: { width: 728, height: 90, label: "Responsive (728x90 on desktop)" },
+  rectangle: { width: 300, height: 250, label: "Rectangle 300x250" },
+  halfPage: { width: 300, height: 600, label: "Half Page 300x600" },
 } as const satisfies Record<string, AdSize>;
 
-function slot(
-  id: string,
-  name: string,
-  placement: AdPlacement,
-  size: AdSize,
-  description?: string,
-): AdSlotConfig {
-  return { id, name, placement, size, enabled: false, description };
+interface PositionDef {
+  key: string;
+  name: string;
+  size: AdSize;
+  description: string;
 }
 
-export const AD_SLOTS: readonly AdSlotConfig[] = [
-  // Header
-  slot("header-leaderboard", "Header Leaderboard", "header", S.leaderboard, "Below the main navigation (desktop)."),
-  slot("header-billboard", "Header Billboard", "header", S.billboard, "Large banner at the top of the homepage."),
-  slot("header-mobile-banner", "Header Mobile Banner", "header", S.mobileBanner, "Under the mobile header."),
-  slot("header-sticky", "Header Sticky Banner", "header", S.banner, "Sticks to the top while scrolling."),
+function placements(
+  page: string,
+  pageName: string,
+  group: AdPageGroup,
+  positions: readonly PositionDef[],
+  enabled = true,
+): AdSlotConfig[] {
+  return positions.map((p) => ({
+    id: `${page}-${p.key}`,
+    page,
+    pageName,
+    group,
+    name: p.name,
+    size: p.size,
+    enabled,
+    description: p.description,
+  }));
+}
 
-  // Homepage
-  slot("home-hero-below", "Homepage Below Hero", "homepage", S.responsive, "Between the hero and the tool grid."),
-  slot("home-between-tools", "Homepage Between Tool Groups", "homepage", S.leaderboard, "Between tool category sections."),
-  slot("home-popular-tools", "Homepage Popular Tools", "homepage", S.mediumRectangle, "Beside the popular tools list."),
-  slot("home-footer-above", "Homepage Above Footer", "homepage", S.billboard, "Last ad before the footer."),
-  slot("home-blog-inline", "Homepage Blog Inline", "homepage", S.responsive, "Inside the latest blog posts section."),
-
-  // Tool pages
-  slot("tool-top", "Tool Page Top", "tool", S.leaderboard, "Above the tool upload area."),
-  slot("tool-below-upload", "Tool Below Upload", "tool", S.responsive, "Under the file drop zone."),
-  slot("tool-results", "Tool Results Panel", "tool", S.mediumRectangle, "Next to the download button after processing."),
-  slot("tool-bottom", "Tool Page Bottom", "tool", S.leaderboard, "Below the tool and how-to content."),
-  slot("tool-in-article", "Tool In-Article", "tool", S.responsive, "Inside the SEO article for the tool."),
-  slot("tool-related", "Tool Related Tools", "tool", S.largeRectangle, "Next to the related tools grid."),
-
-  // Sidebar
-  slot("sidebar-top", "Sidebar Top", "sidebar", S.mediumRectangle, "First ad in the sidebar."),
-  slot("sidebar-middle", "Sidebar Middle", "sidebar", S.halfPage, "Tall ad in the middle of the sidebar."),
-  slot("sidebar-bottom", "Sidebar Bottom", "sidebar", S.mediumRectangle, "Last ad in the sidebar."),
-  slot("sidebar-skyscraper", "Sidebar Skyscraper", "sidebar", S.skyscraper, "Narrow tall ad for wide layouts."),
-  slot("sidebar-sticky", "Sidebar Sticky", "sidebar", S.mediumRectangle, "Sticks while the page scrolls."),
-
-  // Footer
-  slot("footer-top", "Footer Top", "footer", S.leaderboard, "Just above the footer links."),
-  slot("footer-bottom", "Footer Bottom", "footer", S.banner, "Below the copyright line."),
-  slot("footer-mobile", "Footer Mobile Banner", "footer", S.mobileLarge, "Large mobile banner above the footer."),
-
-  // Mobile
-  slot("mobile-sticky-bottom", "Mobile Sticky Bottom", "mobile", S.mobileBanner, "Anchored to the bottom of the screen."),
-  slot("mobile-inline-1", "Mobile Inline 1", "mobile", S.mediumRectangle, "First in-content mobile unit."),
-  slot("mobile-inline-2", "Mobile Inline 2", "mobile", S.mediumRectangle, "Second in-content mobile unit."),
-  slot("mobile-results", "Mobile Results", "mobile", S.mobileLarge, "Shown after a conversion finishes."),
-
-  // Desktop
-  slot("desktop-left-rail", "Desktop Left Rail", "desktop", S.skyscraper, "Left of the content on very wide screens."),
-  slot("desktop-right-rail", "Desktop Right Rail", "desktop", S.skyscraper, "Right of the content on very wide screens."),
-  slot("desktop-inline", "Desktop Inline Banner", "desktop", S.leaderboard, "Within long content on desktop."),
+/** Tool pages: 4 placements each, all clear of the upload / processing card. */
+const TOOL_POSITIONS: readonly PositionDef[] = [
+  { key: "below-tool", name: "Below tool", size: S.responsive, description: "Under the tool card, before the how-to guide." },
+  { key: "sidebar", name: "Sidebar", size: S.rectangle, description: "Desktop sidebar, under the privacy notes (sticky)." },
+  { key: "after-content", name: "After guide", size: S.responsive, description: "After the how-to steps and FAQ." },
+  { key: "bottom", name: "Bottom", size: S.leaderboard, description: "Under the related tools." },
 ];
 
-export const AD_SLOT_COUNT = AD_SLOTS.length; // 30
+/** Content pages: top, middle, bottom. */
+const PAGE_POSITIONS: readonly PositionDef[] = [
+  { key: "top", name: "Top", size: S.leaderboard, description: "Under the page title." },
+  { key: "middle", name: "Middle", size: S.responsive, description: "Inside the page content." },
+  { key: "bottom", name: "Bottom", size: S.leaderboard, description: "At the end of the page content." },
+];
+
+const CONTENT_PAGES: readonly [string, string][] = [
+  ["about", "About"],
+  ["contact", "Contact"],
+  ["faq", "FAQ"],
+  ["privacy", "Privacy Policy"],
+  ["terms", "Terms of Service"],
+  ["disclaimer", "Disclaimer"],
+];
+
+export const AD_SLOTS: readonly AdSlotConfig[] = [
+  // Homepage (ids kept from earlier versions so saved settings carry over).
+  ...[
+    { id: "home-hero-below", name: "Below hero", size: S.responsive, description: "Between the hero and the popular tools." },
+    { id: "home-popular-tools", name: "Popular tools", size: S.responsive, description: "Under the popular tools grid." },
+    { id: "home-between-tools", name: "Between tool groups", size: S.leaderboard, description: "After the first tool category." },
+    { id: "home-footer-above", name: "Above FAQ", size: S.leaderboard, description: "Before the FAQ section." },
+  ].map((s): AdSlotConfig => ({ ...s, page: "home", pageName: "Homepage", group: "home", enabled: true })),
+
+  // Listing pages.
+  ...placements("tools", "All tools", "listing", [
+    { key: "top", name: "Top", size: S.leaderboard, description: "Under the search box." },
+    { key: "middle", name: "Middle", size: S.responsive, description: "Between tool categories." },
+    { key: "bottom", name: "Bottom", size: S.leaderboard, description: "After the last category." },
+  ]),
+  ...placements("blog", "Blog", "listing", [
+    { key: "top", name: "Top", size: S.leaderboard, description: "Under the page title." },
+    { key: "middle", name: "Middle", size: S.responsive, description: "After the featured article." },
+    { key: "bottom", name: "Bottom", size: S.leaderboard, description: "After the article list." },
+  ]),
+  ...placements("blog-article", "Blog articles (every article)", "listing", [
+    { key: "top", name: "Top", size: S.leaderboard, description: "Under the article header." },
+    { key: "middle", name: "Middle", size: S.responsive, description: "In the middle of the article text." },
+    { key: "bottom", name: "Bottom", size: S.leaderboard, description: "After the article text." },
+  ]),
+
+  // Tool pages: one set of 4 per tool.
+  ...ALL_TOOLS.flatMap((tool) => placements(tool.id, tool.name, "tool", TOOL_POSITIONS)),
+
+  // About, contact, legal pages.
+  ...CONTENT_PAGES.flatMap(([page, name]) => placements(page, name, "content", PAGE_POSITIONS)),
+
+  // Site-wide extras in the footer (every page). Off by default to keep 3-4 ads per page.
+  ...placements(
+    "site",
+    "Site-wide footer (every page)",
+    "site",
+    [
+      { key: "footer-top", name: "Footer top", size: S.leaderboard, description: "Above the footer links on every page." },
+      { key: "footer-bottom", name: "Footer bottom", size: S.leaderboard, description: "Below the copyright line on every page." },
+    ],
+    false,
+  ),
+];
+
+export const AD_SLOT_COUNT = AD_SLOTS.length;
 
 const SLOTS_BY_ID: ReadonlyMap<string, AdSlotConfig> = new Map(AD_SLOTS.map((s) => [s.id, s]));
 
@@ -94,16 +145,42 @@ export function getAdSlot(id: string): AdSlotConfig | undefined {
   return SLOTS_BY_ID.get(id);
 }
 
-export function getAdSlotsByPlacement(placement: AdPlacement): AdSlotConfig[] {
-  return AD_SLOTS.filter((s) => s.placement === placement);
+export interface AdPageGroupInfo {
+  page: string;
+  pageName: string;
+  group: AdPageGroup;
+  slots: AdSlotConfig[];
 }
 
-export const AD_PLACEMENTS: readonly AdPlacement[] = [
-  "header",
-  "homepage",
-  "tool",
-  "sidebar",
-  "footer",
-  "mobile",
-  "desktop",
-];
+/** Placements grouped by page, in registry order. */
+export function getAdSlotsByPage(): AdPageGroupInfo[] {
+  const pages = new Map<string, AdPageGroupInfo>();
+  for (const slot of AD_SLOTS) {
+    const entry = pages.get(slot.page) ?? { page: slot.page, pageName: slot.pageName, group: slot.group, slots: [] };
+    entry.slots.push(slot);
+    pages.set(slot.page, entry);
+  }
+  return [...pages.values()];
+}
+
+export const AD_GROUP_LABELS: Record<AdPageGroup, string> = {
+  home: "Homepage",
+  listing: "Tools list and blog",
+  tool: "Tool pages",
+  content: "About, contact and legal pages",
+  site: "Site-wide",
+};
+
+export const AD_GROUPS: readonly AdPageGroup[] = ["home", "listing", "tool", "content", "site"];
+
+/** AdSense ad unit ("data-ad-slot") ids are numeric. */
+export const AD_UNIT_ID_RE = /^\d{6,20}$/;
+/** AdSense publisher ("data-ad-client") ids. */
+export const AD_CLIENT_ID_RE = /^ca-pub-\d{10,20}$/;
+
+/** The /ads.txt line that authorizes Google to sell ads for this publisher, or null for an invalid ID. */
+export function buildAdsTxt(clientId: string): string | null {
+  const id = clientId.trim();
+  if (!AD_CLIENT_ID_RE.test(id)) return null;
+  return `google.com, ${id.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`;
+}

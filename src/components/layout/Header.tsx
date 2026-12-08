@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { useEnabledToolIds } from "@/lib/enabledTools";
 import { getToolsByCategory } from "@/lib/tools";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { ToolIcon } from "@/components/tools/ToolIcon";
 import { ToolSearch } from "@/components/tools/ToolSearch";
 
-const CONVERT_TOOLS = getToolsByCategory("convert");
+const ALL_CONVERT_TOOLS = getToolsByCategory("convert");
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -63,6 +64,8 @@ export function Header() {
   const convertRef = useRef<HTMLDivElement>(null);
   const mobilePanelRef = useRef<HTMLDivElement>(null);
 
+  const enabledToolIds = useEnabledToolIds();
+  const CONVERT_TOOLS = ALL_CONVERT_TOOLS.filter((t) => enabledToolIds.has(t.id));
   const convertActive = CONVERT_TOOLS.some((t) => isActive(pathname, t.href));
 
   // Close popovers on outside click / Escape.

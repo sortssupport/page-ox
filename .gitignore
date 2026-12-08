@@ -12,19 +12,15 @@
 
 # testing
 /coverage
-.tmp-merge-test/
-.tmp-split-test/
-.tmp-compress-test/
-.tmp-rotate-test/
-.tmp-extract-test/
-.tmp-delete-test/
-.tmp-reorder-test/
-.tmp-organize-test/
-.tmp-pdf-to-jpg-test/
-.tmp-jpg-to-pdf-test/
-.tmp-word-to-pdf-test/
-.tmp-pdf-to-word-test/
-.tmp-watermark-test/
+# integration test output (scripts/test-*.mjs)
+.tmp-*-test/
+
+# admin settings saved by the running site (see ADMIN_CONFIG_PATH)
+/data/
+
+# pdf.js runtime copied from node_modules on install (scripts/copy-pdfjs-assets.mjs)
+/public/pdf.worker.min.mjs
+/public/pdfjs/
 
 # next.js
 /.next/

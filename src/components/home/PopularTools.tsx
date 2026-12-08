@@ -2,12 +2,23 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useEnabledPopularTools } from "@/lib/enabledTools";
-import { AdSlot } from "@/components/ads/AdSlot";
+import { useEnabledPopularTools, useEnabledTools } from "@/lib/enabledTools";
 import { ToolCard } from "@/components/tools/ToolCard";
+import type { ToolId } from "@/lib/tools";
 
-export function PopularTools() {
-  const tools = useEnabledPopularTools();
+interface PopularToolsProps {
+  /** Admin-selected tools, in order. When empty, the tools marked as popular are shown. */
+  featuredTools?: readonly ToolId[];
+  ctaLabel?: string;
+}
+
+export function PopularTools({ featuredTools = [], ctaLabel = "View all tools" }: PopularToolsProps) {
+  const popular = useEnabledPopularTools();
+  const enabled = useEnabledTools();
+  const featured = featuredTools
+    .map((id) => enabled.find((tool) => tool.id === id))
+    .filter((tool) => tool !== undefined);
+  const tools = featured.length > 0 ? featured : popular;
   if (tools.length === 0) return null;
 
   return (
@@ -23,7 +34,7 @@ export function PopularTools() {
           href="/tools"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue transition-colors hover:text-blue-dark"
         >
-          View all tools
+          {ctaLabel || "View all tools"}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
@@ -34,7 +45,6 @@ export function PopularTools() {
           </li>
         ))}
       </ul>
-      <AdSlot id="home-popular-tools" className="mt-8" />
     </section>
   );
 }

@@ -3,31 +3,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { PostContent } from "@/components/blog/PostContent";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import {
-  BLOG_POSTS,
-  formatPostDate,
-  getAllBlogPosts,
-  getBlogPost,
-  getReadingMinutes,
-} from "@/lib/blog/posts";
+import { formatPostDate, getReadingMinutes } from "@/lib/blog/posts";
+import { getSiteBlogPost, getSiteBlogPosts } from "@/lib/server/blog";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { getToolBySlug } from "@/lib/tools";
 
 type Params = { slug: string };
 
-export function generateStaticParams(): Params[] {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+/**
+ * Articles published from the admin panel after the build are rendered on first request. The root
+ * layout reads the pathname in client components (header, banners, footer), so let this route block
+ * on that request instead of failing instant-navigation validation; pre-built articles stay static.
+ */
+export const instant = false;
+
+export async function generateStaticParams(): Promise<Params[]> {
+  return (await getSiteBlogPosts()).map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await getSiteBlogPost(slug);
   if (!post) return { title: "Article not found", robots: { index: false } };
 
   return {
@@ -67,11 +70,12 @@ export default function BlogPostPage({ params }: { params: Promise<Params> }) {
 
 async function BlogPostContent({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const posts = await getSiteBlogPosts();
+  const post = posts.find((p) => p.slug === slug);
   if (!post) notFound();
 
   const related = post.relatedTools.map((s) => getToolBySlug(s)).filter((t) => t !== undefined);
-  const more = getAllBlogPosts()
+  const more = posts
     .filter((p) => p.slug !== post.slug)
     .slice(0, 2);
 
@@ -115,7 +119,9 @@ async function BlogPostContent({ params }: { params: Promise<Params> }) {
         </header>
 
         <div className="container-page max-w-3xl py-10 sm:py-14">
-          <PostContent content={post.content} />
+          <AdSlot id="blog-article-top" className="mb-10" />
+          <PostContent content={post.content} middle={<AdSlot id="blog-article-middle" className="my-4" />} />
+          <AdSlot id="blog-article-bottom" className="mt-12" />
 
           {related.length > 0 && (
             <section aria-labelledby="related-tools" className="mt-12 rounded-2xl border border-border bg-surface p-6">

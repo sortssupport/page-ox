@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/layout/Breadcrumbs";
 import { cn } from "@/lib/utils";
 
@@ -10,11 +11,13 @@ interface PageShellProps {
   eyebrow?: string;
   /** "prose" = narrow readable column, "wide" = full container. */
   width?: "prose" | "wide";
+  /** Ad placements key from lib/ads/slots.ts; renders "<key>-top" and "<key>-bottom". */
+  adPage?: string;
   children: ReactNode;
 }
 
 /** Shared header (breadcrumbs, title, intro) used by static content pages. */
-export function PageShell({ title, intro, breadcrumbs, eyebrow, width = "prose", children }: PageShellProps) {
+export function PageShell({ title, intro, breadcrumbs, eyebrow, width = "prose", adPage, children }: PageShellProps) {
   return (
     <>
       <section className="border-b border-border bg-surface bg-grid-fade">
@@ -25,7 +28,11 @@ export function PageShell({ title, intro, breadcrumbs, eyebrow, width = "prose",
           {intro && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{intro}</p>}
         </div>
       </section>
-      <div className={cn("container-page py-10 sm:py-14", width === "prose" && "max-w-4xl")}>{children}</div>
+      <div className={cn("container-page py-10 sm:py-14", width === "prose" && "max-w-4xl")}>
+        {adPage && <AdSlot id={`${adPage}-top`} className="mb-10" />}
+        {children}
+        {adPage && <AdSlot id={`${adPage}-bottom`} className="mt-12" />}
+      </div>
     </>
   );
 }

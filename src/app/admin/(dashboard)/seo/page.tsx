@@ -56,7 +56,7 @@ export default function AdminSeoPage() {
     setToolKeywordText({});
   }
 
-  function save() {
+  async function save() {
     if (!draft) return;
     if (!draft.titleTemplate.includes("%s")) {
       setError('The title template must contain "%s", which is replaced by the page title.');
@@ -71,7 +71,7 @@ export default function AdminSeoPage() {
       defaultKeywords: keywordText !== null ? parseKeywords(keywordText) : draft.defaultKeywords,
       twitterHandle: draft.twitterHandle.trim(),
     };
-    const saved = run(() =>
+    const saved = await run(() =>
       updateAdminConfig((c) => {
         c.seo = next;
       }),

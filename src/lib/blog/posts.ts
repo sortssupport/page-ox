@@ -229,7 +229,7 @@ Converting a DOCX to PDF is much more reliable because PDF is a fixed output for
 
 ## Privacy matters for conversions
 
-Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout.`,
+Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout. On Page Xo, PDF to Word runs entirely in your browser; Word to PDF needs a full layout engine, so it converts the file on our server and deletes it immediately afterward.`,
   },
   {
     slug: "split-extract-and-delete-pdf-pages-a-simple-guide",

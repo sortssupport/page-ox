@@ -1,3 +1,6 @@
+"use client";
+
+import { useEnabledToolIds } from "@/lib/enabledTools";
 import { ALL_TOOLS, type ToolDefinition, type ToolId } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { ToolCard } from "./ToolCard";
@@ -12,9 +15,13 @@ interface RelatedToolsProps {
   className?: string;
 }
 
-export function getRelatedTools(currentId: ToolId | undefined, limit = 4): ToolDefinition[] {
+export function getRelatedTools(
+  currentId: ToolId | undefined,
+  limit = 4,
+  isAvailable: (tool: ToolDefinition) => boolean = () => true,
+): ToolDefinition[] {
   const current = ALL_TOOLS.find((t) => t.id === currentId);
-  const others = ALL_TOOLS.filter((t) => t.id !== currentId);
+  const others = ALL_TOOLS.filter((t) => t.id !== currentId && isAvailable(t));
   const score = (t: ToolDefinition) => (current && t.category === current.category ? 2 : 0) + (t.popular ? 1 : 0);
   return others
     .map((tool, index) => ({ tool, index }))
@@ -30,7 +37,9 @@ export function RelatedTools({
   title = "Related PDF tools",
   className,
 }: RelatedToolsProps) {
-  const list = tools ? tools.slice(0, limit) : getRelatedTools(currentId, limit);
+  const enabledToolIds = useEnabledToolIds();
+  const isAvailable = (tool: ToolDefinition) => enabledToolIds.has(tool.id);
+  const list = tools ? tools.filter(isAvailable).slice(0, limit) : getRelatedTools(currentId, limit, isAvailable);
   if (list.length === 0) return null;
   return (
     <section aria-labelledby="related-tools-heading" className={cn("", className)}>

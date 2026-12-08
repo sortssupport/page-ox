@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
+import { Fragment } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
@@ -28,7 +30,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How does Page Xo process my files?",
         answer:
-          "Everything runs inside your web browser. When you add a file, your browser reads it from your device, the tool works on it in memory, and the result is created locally for you to download. No upload to a server is needed for the tools to work.",
+          "Every tool except Word to PDF runs inside your web browser. When you add a file, your browser reads it from your device, the tool works on it in memory, and the result is created locally for you to download. Word to PDF is the one exception: it sends your .docx to our conversion server, which renders it with LibreOffice and deletes it straight after.",
       },
       {
         question: "Do I need to create an account or install anything?",
@@ -101,7 +103,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "Are my files uploaded to your servers?",
         answer:
-          "No. Your files are processed in your browser and are not sent to our servers. We cannot see, store or recover them, and we never share them with advertisers.",
+          "Not for any tool except Word to PDF. All other tools process your files in your browser, so they are not sent to our servers and we cannot see, store or recover them. Word to PDF uploads your .docx to our conversion server; it is converted in a temporary folder and deleted straight after. We never share your files with advertisers.",
       },
       {
         question: "How can I verify my files are not uploaded?",
@@ -153,6 +155,7 @@ export default function FaqPage() {
         title="Frequently asked questions"
         intro="Everything about processing, compression, conversions, security and file limits."
         breadcrumbs={[{ label: "FAQ" }]}
+        adPage="faq"
       >
         <nav aria-label="FAQ sections" className="mb-10 flex flex-wrap gap-2">
           {FAQ_GROUPS.map((group) => (
@@ -167,30 +170,33 @@ export default function FaqPage() {
         </nav>
 
         <div className="space-y-12">
-          {FAQ_GROUPS.map((group) => (
-            <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-24">
-              <h2 id={`${group.id}-heading`} className="mb-4 text-2xl font-extrabold text-navy">
-                {group.title}
-              </h2>
-              <div className="space-y-3">
-                {group.items.map((faq) => (
-                  <details
-                    key={faq.question}
-                    name={`faq-${group.id}`}
-                    className="group rounded-2xl border border-border bg-white shadow-soft transition-colors open:border-blue/40"
-                  >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-semibold text-navy marker:content-none [&::-webkit-details-marker]:hidden">
-                      {faq.question}
-                      <ChevronDown
-                        className="size-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 group-open:text-blue"
-                        aria-hidden="true"
-                      />
-                    </summary>
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{faq.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
+          {FAQ_GROUPS.map((group, index) => (
+            <Fragment key={group.id}>
+              {index === Math.floor(FAQ_GROUPS.length / 2) && <AdSlot id="faq-middle" />}
+              <section id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-24">
+                <h2 id={`${group.id}-heading`} className="mb-4 text-2xl font-extrabold text-navy">
+                  {group.title}
+                </h2>
+                <div className="space-y-3">
+                  {group.items.map((faq) => (
+                    <details
+                      key={faq.question}
+                      name={`faq-${group.id}`}
+                      className="group rounded-2xl border border-border bg-white shadow-soft transition-colors open:border-blue/40"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-semibold text-navy marker:content-none [&::-webkit-details-marker]:hidden">
+                        {faq.question}
+                        <ChevronDown
+                          className="size-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 group-open:text-blue"
+                          aria-hidden="true"
+                        />
+                      </summary>
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            </Fragment>
           ))}
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -18,6 +18,10 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { loadAdminConfig } from "@/lib/admin/store";
+import { useAdminConfigState } from "@/lib/admin/useAdminConfig";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +45,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuOpen = openPath === pathname;
+  const configState = useAdminConfigState();
+
+  useEffect(() => {
+    void loadAdminConfig();
+  }, []);
 
   async function logout() {
     setLoggingOut(true);
@@ -138,7 +147,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
+        {configState.status === "ready" ? (
+          children
+        ) : configState.status === "error" ? (
+          <Alert variant="error" title="Could not load site settings">
+            {configState.error}
+            <div className="mt-3">
+              <Button size="sm" onClick={() => void loadAdminConfig(true)}>
+                Try again
+              </Button>
+            </div>
+          </Alert>
+        ) : (
+          <p className="py-16 text-center text-sm text-muted" aria-busy="true">
+            Loading site settings...
+          </p>
+        )}
+      </main>
     </div>
   );
 }

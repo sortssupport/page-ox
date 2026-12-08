@@ -27,8 +27,9 @@ interface ToolShellProps {
 /**
  * Shared page wrapper for every tool page.
  *
- * Ads are only ever placed in the desktop sidebar, below the tool, and next to related tools -
- * never above, inside, or between the upload and processing steps.
+ * Four ad placements per tool (see lib/ads/slots.ts): below the tool card, in the desktop sidebar,
+ * after the guide, and under related tools - never above, inside, or between the upload and
+ * processing steps.
  */
 export function ToolShell({ tool, children, content, title, description, hideSidebar, className }: ToolShellProps) {
   const category = TOOL_CATEGORIES.find((c) => c.id === tool.category);
@@ -58,8 +59,9 @@ export function ToolShell({ tool, children, content, title, description, hideSid
           <Card padding="lg" className="shadow-lift">
             {children}
           </Card>
+          <AdSlot id={`${tool.id}-below-tool`} className="mt-12" />
           {content && <div className="mt-10">{content}</div>}
-          <AdSlot id="tool-bottom" className="mt-10" />
+          <AdSlot id={`${tool.id}-after-content`} className="mt-10" />
         </section>
 
         {!hideSidebar && (
@@ -70,7 +72,9 @@ export function ToolShell({ tool, children, content, title, description, hideSid
                 <ul className="mt-4 space-y-3 text-sm text-navy-soft">
                   <li className="flex gap-3">
                     <Lock className="mt-0.5 size-4.5 shrink-0 text-blue" aria-hidden="true" />
-                    Files are processed in your browser and are never uploaded.
+                    {tool.processedOnServer
+                      ? "Files are uploaded over HTTPS, converted on our server and deleted right after."
+                      : "Files are processed in your browser and are never uploaded."}
                   </li>
                   <li className="flex gap-3">
                     <Zap className="mt-0.5 size-4.5 shrink-0 text-blue" aria-hidden="true" />
@@ -82,8 +86,7 @@ export function ToolShell({ tool, children, content, title, description, hideSid
                   </li>
                 </ul>
               </Card>
-              <AdSlot id="sidebar-top" />
-              <AdSlot id="sidebar-sticky" />
+              <AdSlot id={`${tool.id}-sidebar`} />
             </div>
           </aside>
         )}
@@ -91,7 +94,7 @@ export function ToolShell({ tool, children, content, title, description, hideSid
 
       <div className="mt-14 grid gap-8 lg:mt-16">
         <RelatedTools currentId={tool.id} />
-        <AdSlot id="tool-related" />
+        <AdSlot id={`${tool.id}-bottom`} />
       </div>
     </div>
   );

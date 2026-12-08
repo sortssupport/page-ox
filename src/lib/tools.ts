@@ -48,6 +48,8 @@ export interface ToolDefinition {
   accepts: ToolAccept;
   maxFiles: number;
   maxFileSizeMB: number;
+  /** True when files are uploaded to our server for processing (everything else runs in the browser). */
+  processedOnServer?: boolean;
 }
 
 export const DEFAULT_MAX_FILE_SIZE_MB = 50;
@@ -325,6 +327,7 @@ export const ALL_TOOLS: readonly ToolDefinition[] = [
   defineTool({
     id: "word-to-pdf",
     name: "Word to PDF",
+    processedOnServer: true,
     shortDescription: "Convert Word (.docx) to PDF with LibreOffice.",
     longDescription:
       "Convert DOCX to PDF using a genuine LibreOffice Writer export (local or Gotenberg) — not HTML/text extraction. Preserves headings, tables, images and page breaks as accurately as the engine allows. Legacy .doc must be re-saved as .docx.",

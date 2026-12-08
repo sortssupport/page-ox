@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, SearchX } from "lucide-react";
-import { ALL_TOOLS } from "@/lib/tools";
+import { useEnabledToolIds } from "@/lib/enabledTools";
 import { searchTools } from "@/lib/toolSearch";
 import { cn } from "@/lib/utils";
 import { ToolIcon } from "./ToolIcon";
@@ -20,7 +20,7 @@ interface ToolSearchProps {
   maxResults?: number;
 }
 
-/** Search box that filters ALL_TOOLS and shows an accessible results list. */
+/** Search box that filters the enabled tools and shows an accessible results list. */
 export function ToolSearch({
   placeholder = "Search PDF tools",
   autoFocus,
@@ -36,7 +36,11 @@ export function ToolSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
-  const results = useMemo(() => searchTools(query).slice(0, maxResults), [query, maxResults]);
+  const enabledToolIds = useEnabledToolIds();
+  const results = useMemo(
+    () => searchTools(query).filter((tool) => enabledToolIds.has(tool.id)).slice(0, maxResults),
+    [query, maxResults, enabledToolIds],
+  );
   const showList = open && query.trim().length > 0;
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
 
@@ -159,7 +163,7 @@ export function ToolSearch({
                   onNavigate?.();
                 }}
                 className="text-sm font-semibold text-blue hover:underline">
-                Browse all {ALL_TOOLS.length} tools
+                Browse all {enabledToolIds.size} tools
               </Link>
             </div>
           )}

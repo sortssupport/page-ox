@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
 import { Gauge, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -54,6 +55,7 @@ export default function AboutPage() {
         title={`About ${siteConfig.name}`}
         intro="We build free, privacy-first PDF tools that work right in your browser."
         breadcrumbs={[{ label: "About" }]}
+        adPage="about"
       >
         <Prose>
           <p>
@@ -81,6 +83,8 @@ export default function AboutPage() {
             a clear message when a file is too large.
           </p>
         </Prose>
+
+        <AdSlot id="about-middle" className="mt-10" />
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {VALUES.map(({ icon: Icon, title, text }) => (

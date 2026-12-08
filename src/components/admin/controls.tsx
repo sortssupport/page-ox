@@ -97,7 +97,7 @@ export function Panel({
 
 /**
  * Tracks the result of a save so forms can show success / failure without fake confirmations.
- * `run` executes the action, catching storage errors.
+ * `run` executes the (possibly async) save, catching server errors.
  */
 export function useSaveStatus() {
   const [status, setStatus] = useState<{ kind: "idle" } | { kind: "saved" } | { kind: "error"; message: string }>({
@@ -109,10 +109,10 @@ export function useSaveStatus() {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  function run(action: () => void): boolean {
+  async function run(action: () => unknown): Promise<boolean> {
     if (timer.current) clearTimeout(timer.current);
     try {
-      action();
+      await action();
       setStatus({ kind: "saved" });
       timer.current = setTimeout(() => setStatus({ kind: "idle" }), 3500);
       return true;
@@ -151,7 +151,7 @@ export function SaveBar({
         )}
         {status.kind === "saved" && (
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-            <Check className="size-4" aria-hidden="true" /> Saved to this browser
+            <Check className="size-4" aria-hidden="true" /> Saved
           </span>
         )}
         {status.kind === "idle" && dirty && <span className="text-sm text-warning">You have unsaved changes.</span>}
@@ -163,9 +163,9 @@ export function SaveBar({
 
 export function LocalStorageNotice() {
   return (
-    <Alert variant="info" title="Settings are stored in this browser" className="mb-6">
-      Changes are saved to this browser&apos;s local storage and affect this browser only. Use Export in Settings to back
-      them up or move them to another browser.
+    <Alert variant="info" title="Settings apply to the whole site" className="mb-6">
+      Changes are saved on the server and reach every visitor on their next page load. Use Export in Settings to keep a
+      backup.
     </Alert>
   );
 }

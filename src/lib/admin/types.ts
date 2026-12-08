@@ -10,15 +10,19 @@ export interface ToolAdminSettings {
 
 export interface AdSlotAdminSettings {
   enabled: boolean;
-  /** Raw ad HTML / script snippet pasted by the admin. */
+  /** Optional AdSense ad unit id for this placement (overrides the default ad unit). */
+  adUnitId: string;
+  /** Optional raw ad HTML / script snippet (overrides the AdSense unit entirely). */
   code: string;
 }
 
 export interface AdsSettings {
   /** Master switch - when false no ads render at all. */
   enabled: boolean;
-  /** e.g. "ca-pub-1234567890123456". */
+  /** e.g. "ca-pub-1234567890123456". The AdSense script loads on every page once this is set. */
   adsenseClientId: string;
+  /** Responsive display ad unit id ("data-ad-slot") used by every placement without its own. */
+  defaultAdUnitId: string;
   slots: Record<string, AdSlotAdminSettings>;
 }
 

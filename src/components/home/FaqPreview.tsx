@@ -5,7 +5,7 @@ export const HOME_FAQS = [
   {
     question: "Are my files uploaded to a server?",
     answer:
-      "No. Page Xo processes your files directly in your browser, so your documents stay on your device and are never sent to our servers.",
+      "Not for any tool except Word to PDF. Every other tool processes your files directly in your browser, so your documents stay on your device. Word to PDF sends the .docx to our conversion server, which deletes it right after converting.",
   },
   {
     question: "Is Page Xo free to use?",

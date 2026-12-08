@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { AD_SLOTS } from "@/lib/ads/slots";
 import { BLOG_POSTS } from "@/lib/blog/posts";
-import { isAdSlotActive } from "@/lib/admin/store";
+import { resolveAdSlotContent } from "@/lib/admin/config";
 import { useAdminConfig } from "@/lib/admin/useAdminConfig";
 import { ALL_TOOLS } from "@/lib/tools";
 
@@ -47,7 +47,8 @@ export default function AdminOverviewPage() {
   const config = useAdminConfig();
 
   const enabledTools = ALL_TOOLS.filter((t) => config.tools[t.id]?.enabled ?? true).length;
-  const activeSlots = AD_SLOTS.filter((s) => isAdSlotActive(config, s.id)).length;
+  const envClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
+  const activeSlots = AD_SLOTS.filter((s) => resolveAdSlotContent(config.ads, s.id, envClientId).kind !== "none").length;
   const slotsEnabled = AD_SLOTS.filter((s) => config.ads.slots[s.id]?.enabled).length;
   const slotsWithCode = AD_SLOTS.filter((s) => (config.ads.slots[s.id]?.code ?? "").trim().length > 0).length;
   const publishedAdminPosts = config.blog.posts.filter((p) => p.published).length;
@@ -74,7 +75,7 @@ export default function AdminOverviewPage() {
         />
         <Stat
           icon={Megaphone}
-          label="Active ad slots"
+          label="Ads showing"
           value={`${activeSlots}/${AD_SLOTS.length}`}
           sub={config.ads.enabled ? "Ads are globally on" : "Ads are globally off"}
           href="/admin/ads"
@@ -103,8 +104,12 @@ export default function AdminOverviewPage() {
               label="AdSense client ID"
               value={config.ads.adsenseClientId ? <code className="text-xs">{config.ads.adsenseClientId}</code> : <span className="text-muted">Not set</span>}
             />
+            <Row
+              label="Default ad unit"
+              value={config.ads.defaultAdUnitId ? <code className="text-xs">{config.ads.defaultAdUnitId}</code> : <span className="text-muted">Not set</span>}
+            />
             <Row label="Slots enabled" value={`${slotsEnabled} of ${AD_SLOTS.length}`} />
-            <Row label="Slots with ad code" value={`${slotsWithCode} of ${AD_SLOTS.length}`} />
+            <Row label="Slots with custom code" value={`${slotsWithCode} of ${AD_SLOTS.length}`} />
           </dl>
           {!config.ads.enabled && (
             <p className="mt-4 text-xs text-muted">Ads stay off until you enable them. Wait for AdSense approval first.</p>

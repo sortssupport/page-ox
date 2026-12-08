@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { BLOG_POSTS } from "@/lib/blog/posts";
+import { isToolEnabled } from "@/lib/admin/config";
+import { getSiteBlogPosts } from "@/lib/server/blog";
+import { getSiteConfig } from "@/lib/server/siteConfig";
 import { absoluteUrl } from "@/lib/site";
 import { ALL_TOOLS } from "@/lib/tools";
 
@@ -15,11 +17,12 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: "weekly" 
   { path: "/disclaimer", priority: 0.3, changeFrequency: "yearly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [config, posts] = await Promise.all([getSiteConfig(), getSiteBlogPosts()]);
   return [
     { url: absoluteUrl("/"), lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/tools"), lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 0.9 },
-    ...ALL_TOOLS.map((tool) => ({
+    ...ALL_TOOLS.filter((tool) => isToolEnabled(config, tool.id) && !config.seo.tools[tool.id]?.noindex).map((tool) => ({
       url: absoluteUrl(tool.href),
       lastModified: SITE_LAST_UPDATED,
       changeFrequency: "monthly" as const,
@@ -32,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: page.priority,
     })),
     { url: absoluteUrl("/blog"), lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 0.7 },
-    ...BLOG_POSTS.map((post) => ({
+    ...posts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
       lastModified: new Date(`${post.date}T00:00:00Z`),
       changeFrequency: "monthly" as const,

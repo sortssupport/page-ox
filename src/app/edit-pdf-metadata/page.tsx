@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { assertToolEnabled, toolPageMetadata } from "@/lib/server/toolPage";
 import { toolMetadata } from "@/lib/toolMeta";
 import { getToolBySlug } from "@/lib/tools";
 import { absoluteUrl, siteConfig } from "@/lib/site";
@@ -9,7 +10,7 @@ const title = "Edit PDF Metadata Online - Title, Author and Keywords";
 const description =
   "View and edit PDF title, author, subject, keywords, creator and producer. Verify the saved metadata locally and download a new PDF.";
 
-export const metadata: Metadata = toolMetadata(tool, {
+const baseMetadata: Metadata = toolMetadata(tool, {
   title,
   description,
   keywords: ["edit pdf metadata online", "change pdf title", "pdf author keywords", ...tool.keywords],
@@ -17,6 +18,11 @@ export const metadata: Metadata = toolMetadata(tool, {
   twitter: { card: "summary_large_image", title: `${title} | ${siteConfig.name}`, description },
 });
 
-export default function Page() {
+export async function generateMetadata(): Promise<Metadata> {
+  return toolPageMetadata(tool, baseMetadata);
+}
+
+export default async function Page() {
+  await assertToolEnabled(tool);
   return <ToolClient />;
 }
