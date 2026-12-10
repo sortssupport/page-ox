@@ -28,7 +28,7 @@ const FAQ_GROUPS: FaqGroup[] = [
     title: "Processing",
     items: [
       {
-        question: "How does Page Xo process my files?",
+        question: "How does PAGEOX process my files?",
         answer:
           "Every tool, including Word to PDF, runs inside your web browser. When you add a file, your browser reads it from your device, processes it in memory, and creates the result locally for you to download.",
       },
@@ -136,7 +136,7 @@ const FAQ_GROUPS: FaqGroup[] = [
           "Merge PDF accepts up to 50 files at a time and JPG to PDF up to 100 images. Other tools work on one file at a time. Each file must be within the file size limit.",
       },
       {
-        question: "Is Page Xo really free?",
+        question: "Is PAGEOX really free?",
         answer:
           "Yes. All tools are free with no daily limits, accounts or watermarks. The site may display ads to help cover running costs.",
       },

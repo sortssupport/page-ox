@@ -1,5 +1,5 @@
 {
-  "name": "pagexo",
+  "name": "pageox",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,6 +8,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
+    "audit:seo": "node scripts/seo-audit.mjs",
     "copy-pdfjs-assets": "node scripts/copy-pdfjs-assets.mjs",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs"
   },

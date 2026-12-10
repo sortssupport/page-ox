@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,23 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-export default function BlogPostPage({ params }: { params: Promise<Params> }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="container-page max-w-3xl py-20" aria-busy="true">
-          <div className="h-8 w-2/3 animate-pulse rounded-lg bg-surface-strong" />
-          <div className="mt-6 h-4 w-full animate-pulse rounded bg-surface-strong" />
-          <div className="mt-3 h-4 w-5/6 animate-pulse rounded bg-surface-strong" />
-        </div>
-      }
-    >
-      <BlogPostContent params={params} />
-    </Suspense>
-  );
-}
-
-async function BlogPostContent({ params }: { params: Promise<Params> }) {
+export default async function BlogPostPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const posts = getAllBlogPosts();
   const post = posts.find((p) => p.slug === slug);

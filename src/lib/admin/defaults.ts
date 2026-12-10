@@ -29,7 +29,7 @@ export function createDefaultAdminConfig(): AdminConfig {
     },
     seo: {
       titleTemplate: `%s | ${siteConfig.name}`,
-      defaultTitle: "Free Online PDF Tools - Merge, Convert and Edit | Page Xo",
+      defaultTitle: "Free Online PDF Tools - Merge, Convert and Edit | PAGEOX",
       defaultDescription: siteConfig.description,
       defaultKeywords: [...siteConfig.keywords],
       ogImage: siteConfig.logo.markDark,

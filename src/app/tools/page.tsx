@@ -57,7 +57,7 @@ export default function ToolsPage() {
   const itemList = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Page Xo tools",
+    name: "PAGEOX tools",
     itemListElement: ordered.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,

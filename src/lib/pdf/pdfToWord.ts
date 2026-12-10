@@ -113,9 +113,9 @@ export async function pdfToWord(input: PdfInput, options: PdfToWordOptions = {})
     const children: DocxParagraph[][] = pages.map((p) => buildPageParagraphs(p, bodySize, docx));
 
     const word = new docx.Document({
-      creator: "Page Xo",
+      creator: "PAGEOX",
       title: "Converted from PDF",
-      description: "Created with Page Xo — genuine OOXML DOCX",
+      description: "Created with PAGEOX — genuine OOXML DOCX",
       numbering: {
         config: [
           {

@@ -6,7 +6,7 @@ out = r"C:\MPDF\public\brand"
 os.makedirs(out, exist_ok=True)
 
 files = {
-    # Attachment order: image 1 = icon mark, image 2 = Pagexo wordmark
+    # Attachment order: image 1 = icon mark, image 2 = PageOx wordmark
     "icon-source.png": "image-9fd59d7d-adc7-44aa-a82d-b7b19a91e0c3.png",
     "wordmark-source.png": "image-304b627b-3905-45e6-96a1-57eecc2b8b51.png",
 }

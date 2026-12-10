@@ -75,7 +75,7 @@ export function Hero({
         setFiles([]);
         setError(
           `We couldn't open ${rejected.length === 1 ? `"${rejected[0].file.name}"` : "those files"}. ` +
-            "Page Xo works with PDF, Word (.docx) and image (JPG, PNG, WebP) files.",
+            "PAGEOX works with PDF, Word (.docx) and image (JPG, PNG, WebP) files.",
         );
         return;
       }

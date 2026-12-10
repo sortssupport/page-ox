@@ -9,7 +9,7 @@ export function AdSenseScript() {
   if (!id) return null;
   return (
     <Script
-      id="pagexo-adsense-script"
+      id="pageox-adsense-script"
       async
       strategy="afterInteractive"
       crossOrigin="anonymous"

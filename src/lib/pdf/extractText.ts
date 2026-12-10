@@ -182,7 +182,7 @@ async function buildDocx(pages: readonly ExtractedTextPage[]): Promise<Blob> {
     });
   });
   const document = new Document({
-    creator: "Page Xo",
+    creator: "PAGEOX",
     title: "Extracted PDF text",
     description: "Text extracted locally from a PDF",
     sections: [{ children }],

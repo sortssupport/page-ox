@@ -38,7 +38,7 @@ export function WhyChoose() {
     <section aria-labelledby="why-heading" className="container-page py-14 sm:py-20">
       <div className="mx-auto max-w-2xl text-center">
         <h2 id="why-heading" className="text-3xl font-extrabold text-navy sm:text-4xl">
-          Why choose Page Xo
+          Why choose PAGEOX
         </h2>
         <p className="mt-3 text-base text-muted">Built to be quick, clear and respectful of your documents.</p>
       </div>

@@ -4,7 +4,7 @@
  * nothing for visitors.
  */
 
-const COOKIE = "pagexo_ad_preview";
+const COOKIE = "pageox_ad_preview";
 const listeners = new Set<() => void>();
 
 export function isAdPreviewEnabled(): boolean {

@@ -1,5 +1,5 @@
 /**
- * Static, original blog content for Page Xo.
+ * Static, original blog content for PAGEOX.
  *
  * Body format: a tiny Markdown subset rendered by `components/blog/PostContent.tsx`
  *   - blank line separates blocks
@@ -29,7 +29,7 @@ export const BLOG_POSTS: readonly BlogPostEntry[] = [
       "Large PDFs can be hard to email and share. Learn what makes files bigger, choose compression settings, and reduce a PDF while keeping text and images readable.",
     date: "2026-11-18",
     tags: ["compress pdf", "file size", "how-to"],
-    author: "Page Xo Team",
+    author: "PAGEOX Team",
     relatedTools: ["compress-pdf", "split-pdf", "delete-pdf-pages"],
     content: `A PDF that is too big to email is one of the most common document annoyances. The good news is that most oversized PDFs can be made much smaller without becoming unreadable, as long as you understand why they are large in the first place.
 
@@ -50,7 +50,7 @@ Compression is always a trade-off between size and quality. Think about what the
 2. **Archiving or sharing with a client.** Choose a balanced setting so photos and diagrams stay clear when zoomed in.
 3. **Printing.** Use the lightest compression, or none, because print needs more detail than a screen does.
 
-In the Page Xo Compress tool you can choose a low, recommended or high setting and you see the exact size before and after, so you can decide whether the result is worth keeping.
+In the PAGEOX Compress tool you can choose a low, recommended or high setting and you see the exact size before and after, so you can decide whether the result is worth keeping.
 
 ## Why a compressed file sometimes does not shrink
 
@@ -69,7 +69,7 @@ If a PDF was already optimised, or it contains mostly text and vector graphics, 
 
 ## Keep your documents private
 
-Many online compressors upload your file to a server. Page Xo compresses in your browser, so the document never leaves your device. That matters most for contracts, invoices and anything with personal details.
+Many online compressors upload your file to a server. PAGEOX compresses in your browser, so the document never leaves your device. That matters most for contracts, invoices and anything with personal details.
 
 Ready to try it? Open the Compress PDF tool, drop in your file, choose a level and download the smaller version.`,
   },
@@ -80,7 +80,7 @@ Ready to try it? Open the Compress PDF tool, drop in your file, choose a level a
       "Most free PDF websites upload your document to a remote server. Here is how to tell what really happens to your files and how to protect sensitive documents.",
     date: "2026-11-11",
     tags: ["privacy", "security", "browser-based"],
-    author: "Page Xo Team",
+    author: "PAGEOX Team",
     relatedTools: ["merge-pdf", "compress-pdf", "add-watermark-to-pdf"],
     content: `You find a free website, drop in a contract or a bank statement, click a button and download the result. Convenient, but where did your document go in between? For many services the honest answer is: to someone else's server.
 
@@ -120,7 +120,7 @@ Browser-side tools remove the upload risk, but you should still:
 
 ## Limits of local processing
 
-Because your own device does the work, very large files depend on your available memory, and a phone will handle less than a desktop. Page Xo supports files up to 50 MB by default and shows a clear message if something is too large rather than failing silently.
+Because your own device does the work, very large files depend on your available memory, and a phone will handle less than a desktop. PAGEOX supports files up to 50 MB by default and shows a clear message if something is too large rather than failing silently.
 
 ## The bottom line
 
@@ -133,7 +133,7 @@ Online PDF tools can be perfectly safe, provided you know how they work. For any
       "Combining several PDFs into one is simple, but order, page size and file naming decide whether the result looks professional. A step-by-step guide.",
     date: "2026-11-04",
     tags: ["merge pdf", "how-to", "documents"],
-    author: "Page Xo Team",
+    author: "PAGEOX Team",
     relatedTools: ["merge-pdf", "reorder-pdf-pages", "organize-pdf"],
     content: `Whether you are assembling a job application, a set of invoices or chapters of a report, merging PDFs saves you from sending a dozen separate attachments. A few small habits make the merged document much easier to read.
 
@@ -188,7 +188,7 @@ For very large merged files, consider splitting the result into logical parts. A
       "Converting a PDF to an editable Word file is never a perfect copy. Understand what converts well, what does not, and how to get the best result.",
     date: "2026-10-28",
     tags: ["pdf to word", "convert", "docx"],
-    author: "Page Xo Team",
+    author: "PAGEOX Team",
     relatedTools: ["pdf-to-word", "word-to-pdf", "pdf-to-jpg"],
     content: `People often expect converting a PDF to Word to be like changing a file extension. In reality it is closer to rebuilding a document from a photograph of it, and understanding that explains almost every conversion surprise.
 
@@ -213,7 +213,7 @@ A converter therefore has to guess the structure from the positions of the text 
 - **Text on top of images** and decorative layouts rarely rebuild exactly.
 - **Scanned documents** contain pictures of text, not real text. They need OCR (optical character recognition) before any converter can extract words.
 
-Page Xo is upfront about these limits: the PDF to Word tool extracts the text and rebuilds paragraphs, headings and lists as an editable DOCX, but it does not promise a pixel-perfect copy.
+PAGEOX is upfront about these limits: the PDF to Word tool extracts the text and rebuilds paragraphs, headings and lists as an editable DOCX, but it does not promise a pixel-perfect copy.
 
 ## Getting the best result
 
@@ -229,7 +229,7 @@ Converting a DOCX to PDF is much more reliable because PDF is a fixed output for
 
 ## Privacy matters for conversions
 
-Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout. On Page Xo, both PDF to Word and Word to PDF run entirely in your browser; neither sends the document to a server.`,
+Documents you convert are often contracts, CVs or financial statements. Prefer converters that run in the browser, so the content stays on your device throughout. On PAGEOX, both PDF to Word and Word to PDF run entirely in your browser; neither sends the document to a server.`,
   },
   {
     slug: "split-extract-and-delete-pdf-pages-a-simple-guide",
@@ -238,7 +238,7 @@ Documents you convert are often contracts, CVs or financial statements. Prefer c
       "Need only part of a PDF? Learn the difference between splitting, extracting and deleting pages, and how to use page ranges like 1-3, 5, 8-10.",
     date: "2026-10-21",
     tags: ["split pdf", "extract pages", "delete pages"],
-    author: "Page Xo Team",
+    author: "PAGEOX Team",
     relatedTools: ["split-pdf", "extract-pdf-pages", "delete-pdf-pages"],
     content: `Working with a long PDF often means you only need part of it. Three tools cover almost every case, and picking the right one saves time. They sound similar, but each has a different job.
 
@@ -292,7 +292,7 @@ If you also need to rearrange or rotate pages, the Organize PDF tool lets you do
 
 ## Keep sensitive pages safe
 
-Deleting a page from a copy does not change your original file or any copies already shared. If you are removing information for privacy reasons, always send the new file and keep the original somewhere secure. Because Page Xo works inside your browser, none of your pages are uploaded while you do this.`,
+Deleting a page from a copy does not change your original file or any copies already shared. If you are removing information for privacy reasons, always send the new file and keep the original somewhere secure. Because PAGEOX works inside your browser, none of your pages are uploaded while you do this.`,
   },
 ];
 

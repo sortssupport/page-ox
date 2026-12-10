@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/site";
 import { DEFAULT_MAX_FILE_SIZE_MB } from "@/lib/tools";
 
 export const metadata: Metadata = {
-  title: "Terms of Service for Page Xo Online PDF Tools",
+  title: "Terms of Service for PAGEOX Online PDF Tools",
   description: `Read the terms for ${siteConfig.name}'s free online PDF tools, including acceptable use, browser-based file processing, file size limits and service liability.`,
   alternates: { canonical: "/terms" },
   openGraph: { title: `Terms of Service - ${siteConfig.name}`, url: "/terms", type: "website" },

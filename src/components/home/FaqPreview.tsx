@@ -8,7 +8,7 @@ export const HOME_FAQS = [
       "No. Every tool, including Word to PDF, processes your files directly in your browser, so your documents stay on your device.",
   },
   {
-    question: "Is Page Xo free to use?",
+    question: "Is PAGEOX free to use?",
     answer:
       "Yes. All PDF tools are free to use, with no account, no watermarks and no sign-up required.",
   },

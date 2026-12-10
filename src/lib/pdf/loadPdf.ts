@@ -124,8 +124,8 @@ export async function savePdf(doc: PDFDocument, options: { useObjectStreams?: bo
 /** Create a new empty document with a neutral producer string. */
 export async function createPdf(): Promise<PDFDocument> {
   const doc = await PDFDocument.create();
-  doc.setProducer("Page Xo");
-  doc.setCreator("Page Xo");
+  doc.setProducer("PAGEOX");
+  doc.setCreator("PAGEOX");
   return doc;
 }
 

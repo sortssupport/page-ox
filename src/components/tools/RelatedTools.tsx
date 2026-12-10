@@ -20,14 +20,16 @@ export function getRelatedTools(
   limit = 4,
   isAvailable: (tool: ToolDefinition) => boolean = () => true,
 ): ToolDefinition[] {
-  const current = ALL_TOOLS.find((t) => t.id === currentId);
-  const others = ALL_TOOLS.filter((t) => t.id !== currentId && isAvailable(t));
-  const score = (t: ToolDefinition) => (current && t.category === current.category ? 2 : 0) + (t.popular ? 1 : 0);
-  return others
-    .map((tool, index) => ({ tool, index }))
-    .sort((a, b) => score(b.tool) - score(a.tool) || a.index - b.index)
-    .slice(0, limit)
-    .map((x) => x.tool);
+  const currentIndex = ALL_TOOLS.findIndex((t) => t.id === currentId);
+  if (currentIndex < 0) return ALL_TOOLS.filter((t) => t.popular && isAvailable(t)).slice(0, limit);
+  const current = ALL_TOOLS[currentIndex];
+  // Walk the registry starting after the current tool (wrapping around) so every tool page links
+  // to a different set of neighbours and all tools receive internal links.
+  const rotated = [...ALL_TOOLS.slice(currentIndex + 1), ...ALL_TOOLS.slice(0, currentIndex)].filter(isAvailable);
+  return [
+    ...rotated.filter((t) => t.category === current.category),
+    ...rotated.filter((t) => t.category !== current.category),
+  ].slice(0, limit);
 }
 
 export function RelatedTools({

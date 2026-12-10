@@ -54,3 +54,6 @@ next-env.d.ts
 # Public build settings (AdSense IDs, site URL) - no secrets.
 !.env.production
 .vercel
+
+# local SEO audit output
+/audit/

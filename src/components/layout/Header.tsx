@@ -36,7 +36,7 @@ export function Logo({ className }: { className?: string }) {
         priority
       />
       <span className="font-display text-xl font-extrabold tracking-tight text-navy uppercase">
-        PAGE<span className="ml-1 font-bold text-blue">XO</span>
+        PAGE<span className="font-bold text-blue">OX</span>
       </span>
     </Link>
   );

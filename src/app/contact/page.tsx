@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { AdSlot } from "@/components/ads/AdSlot";
 import Link from "next/link";
-import { Clock, Mail, MessageCircleQuestion } from "lucide-react";
+import { Mail, MessageCircleQuestion } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PageShell } from "@/components/layout/PageShell";
+import { PageShell, Prose } from "@/components/layout/PageShell";
 import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact Page Xo for PDF Tool Help and Feedback",
-  description: `Contact the ${siteConfig.name} team for PDF tool support, bug reports, feature requests or privacy questions. Send us a message or email ${siteConfig.contactEmail}.`,
+  title: "Contact Us for PDF Tool Help and Feedback",
+  description: `Contact the ${siteConfig.name} and SORTS ToolStack support team for technical help, bug reports, feature requests or privacy questions. Email ${siteConfig.contactEmail}.`,
   alternates: { canonical: "/contact" },
   openGraph: { title: `Contact ${siteConfig.name}`, url: "/contact", type: "website" },
 };
@@ -19,7 +19,7 @@ export default function ContactPage() {
     <PageShell
       eyebrow="Support"
       title="Contact us"
-      intro="Questions, bug reports or ideas for a new tool? Write to us and we will do our best to help."
+      intro="We're here to help! Questions, technical issues, suggestions or feedback - write to us any time."
       breadcrumbs={[{ label: "Contact" }]}
       width="wide"
       adPage="contact"
@@ -40,6 +40,7 @@ export default function ContactPage() {
             </span>
             <CardTitle className="mt-3">Email</CardTitle>
             <CardDescription className="mt-1">
+              For any assistance, please contact our support team at{" "}
               <a href={`mailto:${siteConfig.contactEmail}`} className="font-semibold text-blue hover:underline">
                 {siteConfig.contactEmail}
               </a>
@@ -58,19 +59,67 @@ export default function ContactPage() {
               .
             </CardDescription>
           </Card>
-          <Card>
-            <span className="flex size-10 items-center justify-center rounded-xl bg-blue-soft text-blue">
-              <Clock className="size-5" aria-hidden="true" />
-            </span>
-            <CardTitle className="mt-3">Reporting a problem?</CardTitle>
-            <CardDescription className="mt-1">
-              Tell us which tool you used, your browser and what went wrong. Please do not attach confidential
-              documents - files you process in the browser stay on your device and we cannot see them.
-            </CardDescription>
-          </Card>
           <AdSlot id="contact-middle" />
         </aside>
       </div>
+
+      <Prose className="mt-12">
+        <p>
+          At <a href={siteConfig.companyUrl}>SORTS ToolStack</a>, user satisfaction and trust are important to us.
+          Whether you have a question, need technical assistance, want to report a problem, have a suggestion, or
+          experience an issue while using {siteConfig.name} or any of our platforms, we are here to help.
+        </p>
+        <p>
+          We build and maintain our platforms with a commitment to providing a safe, simple, and reliable user
+          experience.
+        </p>
+
+        <h2>How can we help you?</h2>
+        <p>You can contact us regarding:</p>
+        <ul>
+          <li>Technical issues or application errors.</li>
+          <li>Problems with any of our tools or services.</li>
+          <li>Privacy and data protection questions.</li>
+          <li>Suggestions for new features and improvements.</li>
+          <li>Reporting incorrect results or unexpected behaviour.</li>
+          <li>Website accessibility and usability issues.</li>
+          <li>Feedback, complaints, or general enquiries.</li>
+        </ul>
+
+        <h2>Report an issue</h2>
+        <p>If you experience any problem while using our applications, please email us with:</p>
+        <ol>
+          <li>The name of the platform you are using (for example, {siteConfig.name}) and the tool.</li>
+          <li>A brief description of the issue.</li>
+          <li>Steps to reproduce the problem, if possible.</li>
+          <li>Screenshots or relevant details, if available.</li>
+        </ol>
+        <p>
+          Please do not attach confidential documents. Files you process with {siteConfig.name} stay in your browser,
+          so we cannot see them.
+        </p>
+        <p>
+          Our team will review your report, investigate the issue, and work towards resolving it. If an issue affects
+          our users, we aim to address it as quickly as possible and provide relevant updates whenever possible.
+        </p>
+
+        <h2>Our support commitment</h2>
+        <p>
+          We value every user and every suggestion. We are continuously working to improve our platforms, resolve
+          reported problems, strengthen security, and provide a better experience. Your feedback helps us identify
+          problems, improve existing features, and build more useful tools for everyone.
+        </p>
+        <p>
+          <strong>We listen. We improve. We build for everyone.</strong>
+        </p>
+        <p>
+          Thank you for choosing SORTS ToolStack.
+          <br />
+          <strong>SORTS ToolStack Support Team</strong>
+          <br />
+          Email: <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
+        </p>
+      </Prose>
     </PageShell>
   );
 }
