@@ -85,6 +85,15 @@ export default function DisclaimerPage() {
           affiliated with or endorsed by Adobe, Microsoft or any other trademark holder.
         </p>
 
+        <h2>Local processing &amp; user responsibility</h2>
+        <p>
+          All document conversions, compressions, and edits on {siteConfig.name} are executed locally in your web
+          browser. While we test our tools across common PDF specifications and modern browsers, complex or
+          non-standard PDFs may render differently after conversion or compression. You are solely responsible for
+          reviewing output files and keeping backups of your original documents before applying permanent changes such
+          as flattening, redaction, or metadata removal.
+        </p>
+
         <h2>More information</h2>
         <p>
           Read our <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms of Service</Link>, or{" "}

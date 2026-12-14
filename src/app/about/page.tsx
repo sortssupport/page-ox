@@ -149,13 +149,21 @@ export default function AboutPage() {
 
           <h2>Why choose {siteConfig.name}?</h2>
           <ul>
-            <li>Free online PDF tools.</li>
-            <li>Simple and user-friendly interface.</li>
+            <li>Free online PDF tools with zero hidden paywalls or watermarks.</li>
+            <li>Simple and user-friendly interface designed for fast everyday workflows.</li>
             <li>No complicated software installation for browser-based tools.</li>
-            <li>Convenient document processing.</li>
+            <li>Client-side document processing that keeps your files on your own device.</li>
             <li>Tools accessible across supported desktop and mobile browsers.</li>
-            <li>Continuously improving features and functionality.</li>
+            <li>Continuously improving features and functionality backed by SORTS ToolStack.</li>
           </ul>
+
+          <h2>How our client-side PDF engine works</h2>
+          <p>
+            Every tool on {siteConfig.name} runs directly inside your browser using modern WebAssembly and JavaScript
+            document libraries. When you merge, split, compress, rotate, or convert a PDF, the bytes are read from your
+            local memory, processed on your CPU, and saved back to your device without ever touching a remote upload
+            server. This architecture protects confidential contracts, invoices, academic papers, and personal records.
+          </p>
 
           <h2>Our vision</h2>
           <p>

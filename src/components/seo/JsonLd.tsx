@@ -38,7 +38,7 @@ export function organizationJsonLd(): JsonLdData {
     url: absoluteUrl("/"),
     email: siteConfig.contactEmail,
     logo: absoluteUrl(siteConfig.logo.mark),
-    sameAs: [],
+    sameAs: ["https://www.instagram.com/sortstoolstack.in/"],
   };
 }
 

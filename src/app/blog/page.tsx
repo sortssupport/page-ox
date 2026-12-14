@@ -89,6 +89,26 @@ export default function BlogIndexPage() {
             </Fragment>
           ))}
         </div>
+
+        <section className="mt-14 rounded-2xl border border-border bg-white p-6 sm:p-8">
+          <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">
+            About the {siteConfig.name} PDF Guides
+          </h2>
+          <div className="mt-4 space-y-3 text-sm leading-relaxed text-navy-soft sm:text-base">
+            <p>
+              Our editorial guides are written to help students, professionals, and teams handle everyday PDF tasks
+              without sacrificing privacy or document quality. Each article walks through practical workflows—from
+              choosing the right compression level for email attachments to verifying whether an online PDF tool
+              processes files locally in your browser or uploads them to a remote server.
+            </p>
+            <p>
+              Every workflow covered here can be completed directly on {siteConfig.name} using our free, client-side
+              PDF tools. Whether you need to merge multiple reports, extract specific pages, convert scans to editable
+              text, or prepare print-ready documents, our guides explain the trade-offs so you get clean, predictable
+              results every time.
+            </p>
+          </div>
+        </section>
       </PageShell>
     </>
   );

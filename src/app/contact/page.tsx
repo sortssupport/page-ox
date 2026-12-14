@@ -109,6 +109,20 @@ export default function ContactPage() {
           reported problems, strengthen security, and provide a better experience. Your feedback helps us identify
           problems, improve existing features, and build more useful tools for everyone.
         </p>
+        <h2>Response times &amp; privacy</h2>
+        <p>
+          We aim to respond to all support, privacy, and partnership inquiries within 1–2 business days. Because{" "}
+          {siteConfig.name} processes PDFs locally in your browser without uploading files to our servers, we never have
+          access to your documents. When reporting a bug, please describe the browser version, operating system, and
+          approximate file size or page count rather than attaching sensitive files.
+        </p>
+        <p>
+          You can also follow SORTS ToolStack updates on{" "}
+          <a href="https://www.instagram.com/sortstoolstack.in/" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>{" "}
+          or explore our full suite of browser-based utilities across the SORTS ToolStack ecosystem.
+        </p>
         <p>
           <strong>We listen. We improve. We build for everyone.</strong>
         </p>

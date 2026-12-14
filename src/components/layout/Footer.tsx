@@ -23,11 +23,14 @@ const LEGAL_LINKS = [
 ] as const;
 
 const ECOSYSTEM_LINKS = [
-  { href: "https://sortstoolstack.in", label: "Main Hub" },
-  { href: "https://devtools.sortstoolstack.in", label: "Dev Tools" },
-  { href: "https://imvora.sortstoolstack.in", label: "Image Studio" },
-  { href: "https://pulsegrid.sortstoolstack.in", label: "Social & Creator Toolkit" },
-  { href: "https://pageox.sortstoolstack.in", label: "PDF & Document Tools" },
+  { href: "https://sortstoolstack.in/", label: "SORTS ToolStack" },
+  { href: "https://devtools.sortstoolstack.in/", label: "DevTools" },
+  { href: "https://imvora.sortstoolstack.in/", label: "Imvora" },
+  { href: "https://pulsegrid.sortstoolstack.in/", label: "PulseGrid" },
+  { href: "https://pageox.sortstoolstack.in/", label: "Pageox" },
+  { href: "https://numix.sortstoolstack.in/", label: "Numix" },
+  { href: "https://plagix.sortstoolstack.in/", label: "Plagix" },
+  { href: "https://logiqo.sortstoolstack.in/", label: "Logiqo" },
 ] as const;
 
 const linkClass = "text-sm text-muted transition-colors duration-200 hover:text-blue";
@@ -141,11 +144,24 @@ export function Footer() {
             </a>
             . All rights reserved.
           </p>
-          <p>
-            Questions?{" "}
-            <a href={`mailto:${siteConfig.contactEmail}`} className="font-semibold text-navy-soft hover:text-blue">
-              {siteConfig.contactEmail}
+          <p className="flex flex-wrap items-center gap-3">
+            <span>
+              Questions?{" "}
+              <a href={`mailto:${siteConfig.contactEmail}`} className="font-semibold text-navy-soft hover:text-blue">
+                {siteConfig.contactEmail}
+              </a>
+            </span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.instagram.com/sortstoolstack.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-navy-soft hover:text-blue"
+            >
+              Instagram
             </a>
+            <span aria-hidden="true">·</span>
+            <span>YouTube: Coming soon</span>
           </p>
         </div>
         <div className="container-page pb-6">

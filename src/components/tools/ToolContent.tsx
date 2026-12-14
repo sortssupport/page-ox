@@ -1,5 +1,6 @@
 import { JsonLd, faqJsonLd } from "@/components/seo/JsonLd";
 import { Card } from "@/components/ui/Card";
+import { siteConfig } from "@/lib/site";
 
 export interface ToolContentProps {
   /** Tool name used in headings, e.g. "Merge PDF". */
@@ -70,6 +71,31 @@ export function ToolContent({ name, steps, tips, faqs, intro }: ToolContentProps
               <p className="mt-3 leading-relaxed text-navy-soft">{faq.answer}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">
+          Browser-Based Privacy &amp; Processing Architecture
+        </h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-navy-soft sm:text-base">
+          <p>
+            Unlike traditional online PDF utilities that upload your documents to remote cloud servers, {siteConfig.name}{" "}
+            runs the entire document pipeline inside your own web browser using client-side JavaScript and WebAssembly.
+            Your files never leave your device, no temporary copies are stored on external disks, and no account or
+            sign-up is required.
+          </p>
+          <p>
+            This local-first architecture makes {siteConfig.name} suitable for sensitive contracts, financial statements,
+            academic records, and internal business documents. Once the page loads, processing speed depends on your
+            device&apos;s CPU and available memory rather than your internet upload bandwidth, allowing you to work with
+            multi-page PDFs quickly and predictably.
+          </p>
+          <p>
+            For best results, close unused browser tabs when working with very large or high-resolution scanned PDFs,
+            keep a backup of your original file before applying permanent edits such as flattening or metadata removal,
+            and verify the final output in your preferred PDF reader before sharing or printing.
+          </p>
         </div>
       </section>
     </div>
