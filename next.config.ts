@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
+  trailingSlash: true,
   images: { unoptimized: true },
   poweredByHeader: false,
   // pdf.js worker + static assets are copied from pdfjs-dist into /public during postinstall.
