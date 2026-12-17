@@ -9,7 +9,7 @@ const tool = getToolBySlug("pdf-to-word")!;
 
 const title = "PDF to Word Online - Convert PDF to Editable DOCX";
 const description =
-  "Convert PDF to editable Word DOCX in your browser. Extract text, headings and images where possible; scanned PDFs can use OCR. Review the layout before sharing.";
+  "Convert PDF to editable Word DOCX in your browser. Extract text, headings, and images privately, with optional OCR for scanned PDF documents.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

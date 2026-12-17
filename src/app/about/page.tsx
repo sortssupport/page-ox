@@ -8,7 +8,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Us - Free Online PDF Tools by SORTS ToolStack",
-  description: `Learn about ${siteConfig.name}, the free online PDF platform from SORTS ToolStack. Merge, split, compress, convert and edit PDFs in your browser, without installing software.`,
+  description: `Learn about ${siteConfig.name} by SORTS ToolStack: free browser-based PDF tools to merge, split, compress, convert, and edit files without uploading.`,
   alternates: { canonical: "/about" },
   openGraph: { title: `About ${siteConfig.name}`, url: "/about", type: "website" },
 };

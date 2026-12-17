@@ -26,7 +26,7 @@ export const BLOG_POSTS: readonly BlogPostEntry[] = [
     slug: "how-to-compress-a-pdf-without-ruining-it",
     title: "How to Compress a PDF Without Ruining It",
     excerpt:
-      "Large PDFs can be hard to email and share. Learn what makes files bigger, choose compression settings, and reduce a PDF while keeping text and images readable.",
+      "Large PDFs are hard to email and share. Learn what inflates file size, pick compression settings, and shrink PDFs while keeping text sharp.",
     date: "2026-11-18",
     tags: ["compress pdf", "file size", "how-to"],
     author: "PAGEOX Team",

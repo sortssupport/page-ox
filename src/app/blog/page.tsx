@@ -107,6 +107,12 @@ export default function BlogIndexPage() {
               text, or prepare print-ready documents, our guides explain the trade-offs so you get clean, predictable
               results every time.
             </p>
+            <p>
+              Because {siteConfig.name} runs inside your browser without uploading files to external servers, you can
+              apply these techniques to confidential contracts, invoices, academic papers, and personal records with
+              confidence. Bookmark this page for step-by-step tutorials on compression ratios, page ordering,
+              searchable OCR, and safe document sharing across desktop and mobile devices.
+            </p>
           </div>
         </section>
       </PageShell>

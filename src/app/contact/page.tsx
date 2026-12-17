@@ -121,7 +121,8 @@ export default function ContactPage() {
           <a href="https://www.instagram.com/sortstoolstack.in/" target="_blank" rel="noopener noreferrer">
             Instagram
           </a>{" "}
-          or explore our full suite of browser-based utilities across the SORTS ToolStack ecosystem.
+          or explore our full suite of browser-based utilities across the SORTS ToolStack ecosystem, including developer
+          utilities, image converters, text analysis tools, and everyday productivity calculators.
         </p>
         <p>
           <strong>We listen. We improve. We build for everyone.</strong>

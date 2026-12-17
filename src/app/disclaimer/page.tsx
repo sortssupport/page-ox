@@ -91,7 +91,8 @@ export default function DisclaimerPage() {
           browser. While we test our tools across common PDF specifications and modern browsers, complex or
           non-standard PDFs may render differently after conversion or compression. You are solely responsible for
           reviewing output files and keeping backups of your original documents before applying permanent changes such
-          as flattening, redaction, or metadata removal.
+          as flattening, redaction, or metadata removal. {siteConfig.name} does not provide legal, financial, or
+          compliance advice, and output documents should be verified before official submission or archiving.
         </p>
 
         <h2>More information</h2>

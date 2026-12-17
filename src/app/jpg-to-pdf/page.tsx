@@ -9,7 +9,7 @@ const tool = getToolBySlug("jpg-to-pdf")!;
 
 const title = "JPG to PDF Online - Convert Images to PDF";
 const description =
-  "Convert JPG and PNG images to PDF. Reorder pages, pick A4, Letter or custom sizes, set margins and choose Fit or Fill in your browser without uploading images.";
+  "Convert JPG and PNG images to PDF in your browser. Reorder pages, pick A4, Letter, or custom sizes, and set margins without uploading files.";
 
 const baseMetadata: Metadata = toolMetadata(tool, {
   title,

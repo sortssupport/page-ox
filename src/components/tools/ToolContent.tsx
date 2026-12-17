@@ -76,6 +76,40 @@ export function ToolContent({ name, steps, tips, faqs, intro }: ToolContentProps
 
       <section className="rounded-2xl border border-border bg-white p-6 sm:p-8">
         <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">
+          {name} Quick-Reference Specifications
+        </h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm text-navy-soft">
+            <thead>
+              <tr className="border-b border-border text-navy">
+                <th className="py-2.5 pr-4 font-semibold">Property</th>
+                <th className="py-2.5 font-semibold">Details</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr>
+                <td className="py-2.5 pr-4 font-medium text-navy">Processing Mode</td>
+                <td className="py-2.5">100% client-side in your browser (no server upload)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-medium text-navy">Privacy &amp; Retention</td>
+                <td className="py-2.5">Files stay in local memory; zero cloud storage</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-medium text-navy">Account &amp; Cost</td>
+                <td className="py-2.5">Free to use, no sign-up, no watermarks added</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 font-medium text-navy">Recommended Input</td>
+                <td className="py-2.5">Standard PDFs or images up to ~100 MB per session</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">
           Browser-Based Privacy &amp; Processing Architecture
         </h2>
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-navy-soft sm:text-base">
