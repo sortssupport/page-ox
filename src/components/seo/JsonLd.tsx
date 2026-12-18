@@ -59,15 +59,21 @@ export function softwareApplicationJsonLd(tool?: Pick<ToolDefinition, "name" | "
   };
 }
 
+function ensureTrailingSlash(path: string): string {
+  if (path === "/" || path.includes("#") || path.includes("?")) return path;
+  return path.endsWith("/") ? path : `${path}/`;
+}
+
 export function breadcrumbJsonLd(items: readonly { label: string; href?: string }[]): JsonLdData {
+  const validItems = items.filter((item, index) => Boolean(item.href) || index === items.length - 1);
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
+    itemListElement: validItems.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      ...(item.href ? { item: absoluteUrl(item.href) } : {}),
+      ...(item.href ? { item: absoluteUrl(ensureTrailingSlash(item.href)) } : {}),
     })),
   };
 }
